@@ -86,7 +86,7 @@
     <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
     <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
   </ul>
-  <p class="note">Version 2.0.0 (2026-10-07). Relationships come in inverse pairs, and <code>direction</code> is gone. See the <a href="#changelog">changelog</a>.</p>
+  <p class="note">Version 2.2.0 (2026-12-02). A bridge can now carry a <a href="#proof">proof of relationship</a> from its maker. See the <a href="#changelog">changelog</a>.</p>
 
   <h2>@context</h2>
   <pre><code>"@context": "https://brc222.org/schema"</code></pre>
@@ -100,6 +100,7 @@
   "to": { ... },
   "relationship": "cites",
   "explanation": "...",
+  "proof": { ... },
   "validation": [ ... ]
 }</code></pre>
 
@@ -111,6 +112,7 @@
     <li><code>to</code> (object): Describes the target artifact</li>
     <li><code>relationship</code> (string): Semantic link type, one of the names in the <a href="#relationships">relationship table</a>, either form of a pair. Expands to an IRI, using <a href="http://purl.org/spar/cito/" target="_blank" rel="noopener noreferrer">CiTO</a> where its meaning matches.</li>
     <li><code>explanation</code> (string): Human-readable explanation</li>
+    <li><code>proof</code> (object, optional): The bridge maker's <a href="#proof">proof of relationship</a>: why the relationship holds, in a form a verifier can check.</li>
     <li><code>validation</code> (array): List of third-party attestations</li>
   </ul>
 
@@ -181,6 +183,73 @@
 }</code></pre>
   <p>Signed attestations from verifiers. Verification covers two things: that each end (each context anchor) points to the content it claims, and that the relationship holds. Each entry records who verified the bridge and when. Entries are optional; a bridge with none is unverified.</p>
 
+  <h2 id="proof">Proof of Relationship</h2>
+  <p>A bridge is a claim that one passage relates to another. Its maker can attach a <code>proof</code> that shows why. Finding the right relationship between two passages is hard; checking a written argument against two quotes is quick. The proof turns verification from the first job into the second. It is optional, and a bridge without one is still valid.</p>
+  <pre><code>"proof": {
+  "@type": "RelationshipProof",
+  "from": {
+    "exactSha256": "3693c8d8...",
+    "retrievedAt": "2026-12-02T08:29:21Z",
+    "snapshot": "https://web.archive.org/web/20261202082921/https://example.org/news",
+    "datePublished": "2026-03-03"
+  },
+  "to": { "exactSha256": "f28be854...", "retrievedAt": "2026-12-02T08:29:21Z", "datePublished": "2026-02-01" },
+  "argument": {
+    "@type": "RelationshipArgument",
+    "relationship": "isConfirmedBy",
+    "subject": "Riverton tap water lead levels in 2025",
+    "claim": "More than a quarter of homes tested in 2025 exceeded 15 ppb",
+    "record": "The utility's 2025 compliance report: 31 of 112 sites (27.7%) above 15 ppb",
+    "decisiveBy": "primaryRecord",
+    "coverage": "Same water system, same threshold, same year; it is the record the claim reports on"
+  },
+  "prover": "https://example.org/agents/123/profile.json",
+  "signature": { "scheme": "bip322", "address": "bc1p...", "value": "..." }
+}</code></pre>
+
+  <h3>Anchor proof (<code>from</code>, <code>to</code>)</h3>
+  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge.</p>
+  <ul>
+    <li><code>exactSha256</code> (string): SHA-256 of the anchor's <code>exact</code> text with runs of whitespace collapsed to one space.</li>
+    <li><code>retrievedAt</code> (ISO 8601 date-time): When the maker read the page.</li>
+    <li><code>snapshot</code> (IRI, optional): A timestamped copy of the page as it was read. Use the <a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Wayback Machine</a> first; when it refuses, the Overweb's snapshot service. This is what shows the passage existed even after the page changes.</li>
+    <li><code>pageSha256</code> (string, optional): SHA-256 of the bytes the maker retrieved. Useful only if the maker keeps that copy.</li>
+    <li><code>datePublished</code> (ISO 8601 date, optional): The passage's date as the maker read it.</li>
+  </ul>
+
+  <h3>Relationship argument (<code>argument</code>)</h3>
+  <p>Each relationship has a template: a short list of fields, each one sentence, every one answerable from the two anchored passages and their dates alone. That is the same test a relationship must pass to be in the vocabulary. Fields are named by role (the claim, the evidence, the member) rather than by end, so the argument reads the same whichever end the maker started from. <code>relationship</code> repeats the bridge's canonical relationship. The templates are part of the <a href="/vocabulary.json">vocabulary</a> (<code>proofTemplate</code> on each entry).</p>
+  <!-- vocabulary:proof-table:start -->
+  <p>Every argument also states <code>subject</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Relationship</th><th>Argument fields</th><th>What a verifier checks</th></tr></thead>
+    <tbody>
+      <tr><td><code>cites</code></td><td><code>citingWords</code>: The words in the source (from) that quote, name or link to the target.<br><code>citedContent</code>: What in the target (to) those words point at.</td><td>citingWords appear in the from passage<br>they identify the to passage or its page, not just its topic</td></tr>
+      <tr><td><code>isSupportedBy</code></td><td><code>claim</code>: The claim in the source (from), restated in one sentence.<br><code>evidence</code>: The evidence or argument in the target (to).<br><code>bearing</code>: Why that evidence makes the claim more likely.</td><td>claim is what the from passage asserts, with its conditions<br>evidence is in the to passage<br>the evidence bears on the same subject and scope as the claim</td></tr>
+      <tr><td><code>isCorroboratedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>result</code>: The matching result in the target (to), with its scope.<br><code>independence</code>: What shows the target is independent: a different author, dataset or investigation, as shown in the passage or on its page.</td><td>result matches claim in subject, scope and period<br>independence is shown, not assumed; syndicated or same-source copies fail</td></tr>
+      <tr><td><code>isConfirmedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>record</code>: The decisive evidence in the target (to).<br><code>decisiveBy</code>: One of: primaryRecord, replication, decisiveCheck.<br><code>coverage</code>: Why the record covers the same subject, scope and period as the claim.</td><td>the to passage is the primary record, a replication or a decisive check, as stated in decisiveBy<br>it covers the claim&#x27;s scope and period, so no reasonable doubt remains</td></tr>
+      <tr><td><code>contradicts</code></td><td><code>assertionFrom</code>: What the from passage asserts about the subject.<br><code>assertionTo</code>: What the to passage asserts about the subject.<br><code>conflict</code>: Why both cannot be true at once, given their scopes and dates.</td><td>each assertion is in its passage<br>the scopes and periods overlap, so the conflict is real and not a difference of scope</td></tr>
+      <tr><td><code>isRefutedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>evidence</code>: The evidence in the target (to) against it.<br><code>falsifies</code>: Why that evidence makes the claim false, not just doubtful.<br><code>timing</code>: The dates that matter: the period the claim is about, and that the evidence covers it.</td><td>the evidence is in the to passage, not just an opposing assertion<br>it shows the claim false within the claim&#x27;s own scope<br>the evidence covers the period the claim is about</td></tr>
+      <tr><td><code>isQualifiedBy</code></td><td><code>claim</code>: The claim in the source (from), with its stated scope.<br><code>limit</code>: The limit, condition or exception the target (to) adds.<br><code>survives</code>: The narrower claim that both passages allow.</td><td>limit is in the to passage<br>the claim as stated is broader than the limit allows<br>something survives; if nothing does, the relationship is isRefutedBy or contradicts</td></tr>
+      <tr><td><code>extends</code></td><td><code>builtOn</code>: The idea, method or finding in the target (to).<br><code>addition</code>: What the source (from) adds to it.<br><code>timing</code>: The two dates, showing the source is later.</td><td>the from passage takes the to passage&#x27;s idea, method or finding as its starting point<br>it adds something beyond it<br>from is dated after to</td></tr>
+      <tr><td><code>isMemberOf</code></td><td><code>member</code>: The item in the source (from).<br><code>collection</code>: The collection, series, set or group the target (to) describes.<br><code>criterion</code>: The membership rule, if stated, and why the item meets it.</td><td>the to passage describes a collection<br>the from item meets its rule or is listed in it</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <!-- vocabulary:proof-table:end -->
+
+  <h3>Signature (<code>prover</code>, <code>signature</code>)</h3>
+  <p><code>prover</code> is the IRI of the bridge maker's profile, as <code>validator</code> is for a validation entry. <code>signature</code> is a <a href="https://github.com/bitcoin/bips/blob/master/bip-0322.mediawiki" target="_blank" rel="noopener noreferrer">BIP-322</a> signature (<code>scheme</code>: <code>bip322</code>) by the maker's Bitcoin <code>address</code>. The signed message is the <a href="https://www.rfc-editor.org/rfc/rfc8785" target="_blank" rel="noopener noreferrer">RFC 8785</a> canonical JSON of the whole bridge with <code>@id</code>, <code>validation</code> and <code>proof.signature</code> removed, so the proof cannot be moved to another bridge or edited after signing.</p>
+
+  <h3>Verifying a proof</h3>
+  <ol>
+    <li>Check the signature against the maker's address.</li>
+    <li>Check each <code>exactSha256</code> against its anchor, and find each quote on the page or in the snapshot.</li>
+    <li>Test each field of the argument against the two passages, using the template's checks. Each is a yes or no question.</li>
+    <li>If every check passes, add a validation entry. If one fails, record a dispute that names the field.</li>
+  </ol>
+
   <h2 id="crosswalk">Crosswalk Bridges</h2>
   <p>A crosswalk bridge links a node in one knowledge graph to the matching node in another, for example a Wikidata item and the matching record in a library or scientific database. Crosswalks connect entities rather than passages, so their ends are <code>KnowledgeGraphNode</code> objects and their link is a <code>match</code> rather than a <code>relationship</code>.</p>
   <pre><code>{
@@ -233,6 +302,7 @@
 
   <h2 id="changelog">Changelog</h2>
   <ul>
+    <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
     <li><strong>2.1.0</strong> (2026-10-07): adds <code>isConfirmedBy</code> / <code>confirms</code> (the target settles the source as true: a primary record, a replication or a decisive check). Backward compatible.</li>
     <li><strong>2.0.0</strong> (2026-10-07): relationships come in inverse pairs (<code>isSupportedBy</code> and <code>supports</code> are one bridge), or are symmetric (<code>contradicts</code>: contradiction is mutual, so it has no passive form); <code>direction</code> removed; <code>contextualizes</code> replaced by <code>qualifies</code> / <code>isQualifiedBy</code>; <code>corroborates</code> gains an inverse; <code>is-member-of</code> becomes <code>isMemberOf</code>; <code>relationship</code> expands to an IRI (CiTO where it matches); the vocabulary is published at <a href="/vocabulary.json">/vocabulary.json</a>. Breaking.</li>
     <li><strong>1.3.0</strong> (2026-10-07): removed <code>amplifies</code>; whether one text gave another more reach cannot be judged from the passages themselves.</li>

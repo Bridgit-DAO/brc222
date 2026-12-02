@@ -36,6 +36,10 @@ There are two kinds:
 - `@id` of the bridge is the inscription if there is one, otherwise any stable IRI.
 - **There is no `direction` field.** Version 2.0.0 removed it. If you find code that sends or expects one, it predates 2.0.0.
 
+### Proof of relationship (2.2.0)
+
+A bridge may carry an optional `proof`, supplied by its maker, that shows why the relationship holds. It has three parts: an **anchor proof** for each end (`exactSha256` of the quote, `retrievedAt`, and a `snapshot`, Wayback Machine first and the Overweb's snapshot service as fallback); a **relationship argument** that fills in the relationship's `proofTemplate` from `vocabulary.json` (every field answerable from the two passages and their dates alone, named by role so it survives the canonical swap); and a **BIP-322 signature** by the maker's Bitcoin address over the RFC 8785 canonical JSON of the bridge minus `@id`, `validation` and `proof.signature`. Verifiers check the hashes, then test each field with the template's `verifierChecks`; a pass becomes a `validation` entry, a failure a dispute naming the field. Full shape: https://brc222.org/#proof. Canopi and the registry should store `proof` as given and return it in the JSON-LD form.
+
 ## 3. Relationships: inverse pairs
 
 Every relationship is an **inverse pair**, or is **symmetric** (its own inverse, because it reads the same from either end; only `contradicts` today). **"A R B" and "B inverse(R) A" are the same bridge**, written from opposite ends, so a bridge can be constructed from either end. It is stored **once**, in the **canonical form** (the first column), with the claim as `from`. A symmetric relationship needs no swap: "A contradicts B" is "B contradicts A".
