@@ -8,11 +8,14 @@ Generate the parts of brc222.org that come from the relationship vocabulary.
 Source of truth: sites/www/vocabulary.json. To add a relationship, add an entry
 there (name, inverse, definitions, labels, IRIs; or "symmetric": true with only
 name, label, definition and IRI, for a relationship that reads the same from
-either end) and bump "version" and "dateModified", then run this script. Nothing else on this site needs editing.
+either end) and its proofTemplate (the argument fields a bridger fills in and the
+checks a verifier runs), and bump "version" and "dateModified", then run this
+script. Nothing else on this site needs editing.
 
 Written to:
   sites/www/schema.json   tools/schema.template.json + one JSON-LD term per name
-  sites/www/index.html    between <!-- vocabulary:table:start --> and ...:end -->
+  sites/www/index.html    between <!-- vocabulary:table:start --> and ...:end -->,
+                          and between <!-- vocabulary:proof-table:start --> and ...:end -->
   docs/briefing-bridge-schema.md   between <!-- vocabulary:briefing-table:start --> and ...:end -->
 """
 
@@ -31,6 +34,7 @@ PAGE = ROOT / "sites/www/index.html"
 BRIEFING = ROOT / "docs/briefing-bridge-schema.md"
 
 START, END = "<!-- vocabulary:table:start -->", "<!-- vocabulary:table:end -->"
+P_START, P_END = "<!-- vocabulary:proof-table:start -->", "<!-- vocabulary:proof-table:end -->"
 B_START, B_END = "<!-- vocabulary:briefing-table:start -->", "<!-- vocabulary:briefing-table:end -->"
 PAIR_FIELDS = ("name", "label", "definition", "inverse", "inverseLabel", "inverseDefinition", "iri", "inverseIri")
 SYMMETRIC_FIELDS = ("name", "label", "definition", "iri")
@@ -42,8 +46,18 @@ def norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+def check_text_map(where: str, m) -> None:
+    if not isinstance(m, dict) or not m:
+        raise SystemExit(f"vocabulary: {where} must be a non-empty object of field: description")
+    for k, v in m.items():
+        if not re.fullmatch(r"[a-z][A-Za-z0-9]*", k) or not isinstance(v, str) or not v.strip():
+            raise SystemExit(f"vocabulary: {where} field {k!r} needs a camelCase name and a description")
+
+
 def load_vocabulary() -> dict:
     vocab = json.loads(VOCAB.read_text(), object_pairs_hook=OrderedDict)
+    common = vocab.get("proofCommonFields")
+    check_text_map("proofCommonFields", common)
     seen: dict[str, str] = {}
     iris: dict[str, str] = {}
     for rel in vocab["relationships"]:
@@ -65,6 +79,16 @@ def load_vocabulary() -> dict:
             if norm(key) in seen:
                 raise SystemExit(f"vocabulary: {key!r} (in {rel['name']!r}) collides with {seen[norm(key)]}")
             seen[norm(key)] = f"{key!r} (in {rel['name']!r})"
+        proof = rel.get("proofTemplate")
+        if not isinstance(proof, dict):
+            raise SystemExit(f"vocabulary: {rel['name']!r} needs a proofTemplate (fields, verifierChecks)")
+        check_text_map(f"{rel['name']!r} proofTemplate", proof.get("fields"))
+        clash = set(proof["fields"]) & set(common)
+        if clash:
+            raise SystemExit(f"vocabulary: {rel['name']!r} proofTemplate repeats common fields {sorted(clash)}")
+        checks = proof.get("verifierChecks")
+        if not isinstance(checks, list) or not checks or not all(isinstance(c, str) and c.strip() for c in checks):
+            raise SystemExit(f"vocabulary: {rel['name']!r} proofTemplate needs a non-empty list 'verifierChecks'")
         for iri in (rel["iri"],) if symmetric else (rel["iri"], rel["inverseIri"]):
             if iri in iris:
                 raise SystemExit(f"vocabulary: IRI {iri} used by {iris[iri]!r} and {rel['name']!r}")
@@ -108,6 +132,22 @@ def build_table(vocab: dict) -> str:
     )
 
 
+def build_proof_table(vocab: dict) -> str:
+    esc = html.escape
+    common = ", ".join(f"<code>{esc(k)}</code>" for k in vocab["proofCommonFields"])
+    rows = []
+    for rel in vocab["relationships"]:
+        t = rel["proofTemplate"]
+        fields = "<br>".join(f"<code>{esc(k)}</code>: {esc(v)}" for k, v in t["fields"].items())
+        checks = "<br>".join(esc(c) for c in t["verifierChecks"])
+        rows.append(f"      <tr><td><code>{esc(rel['name'])}</code></td><td>{fields}</td><td>{checks}</td></tr>")
+    return (
+        f"{P_START}\n  <p>Every argument also states {common}.</p>\n  <div class=\"table-wrap\">\n  <table>\n"
+        "    <thead><tr><th>Relationship</th><th>Argument fields</th><th>What a verifier checks</th></tr></thead>\n"
+        "    <tbody>\n" + "\n".join(rows) + "\n    </tbody>\n  </table>\n  </div>\n  " + P_END
+    )
+
+
 def build_briefing_table(vocab: dict) -> str:
     rows = ["| Canonical | Inverse | Canonical form means | Maps to |", "|---|---|---|---|"]
     for rel in vocab["relationships"]:
@@ -132,7 +172,12 @@ def build_page(vocab: dict) -> str:
         raise SystemExit("index.html: expected exactly one vocabulary:table marker pair")
     head, rest = page.split(START)
     _, tail = rest.split(END)
-    return head + build_table(vocab) + tail
+    page = head + build_table(vocab) + tail
+    if page.count(P_START) != 1 or page.count(P_END) != 1:
+        raise SystemExit("index.html: expected exactly one vocabulary:proof-table marker pair")
+    head, rest = page.split(P_START)
+    _, tail = rest.split(P_END)
+    return head + build_proof_table(vocab) + tail
 
 
 def main() -> int:

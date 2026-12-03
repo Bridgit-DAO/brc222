@@ -1,8 +1,11 @@
 {
-  "version": "2.1.0",
-  "dateModified": "2026-10-07",
+  "version": "2.2.0",
+  "dateModified": "2026-12-02",
   "namespace": "https://brc222.org/schema#",
-  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output.",
+  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates alone, to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields.",
+  "proofCommonFields": {
+    "subject": "What both passages are about, stated specifically enough that a verifier can see it in each quote."
+  },
   "relationships": [
     {
       "name": "cites",
@@ -16,7 +19,17 @@
       "aliases": [],
       "inverseAliases": [
         "citedBy"
-      ]
+      ],
+      "proofTemplate": {
+        "fields": {
+          "citingWords": "The words in the source (from) that quote, name or link to the target.",
+          "citedContent": "What in the target (to) those words point at."
+        },
+        "verifierChecks": [
+          "citingWords appear in the from passage",
+          "they identify the to passage or its page, not just its topic"
+        ]
+      }
     },
     {
       "name": "isSupportedBy",
@@ -30,7 +43,19 @@
       "aliases": [
         "supportedBy"
       ],
-      "inverseAliases": []
+      "inverseAliases": [],
+      "proofTemplate": {
+        "fields": {
+          "claim": "The claim in the source (from), restated in one sentence.",
+          "evidence": "The evidence or argument in the target (to).",
+          "bearing": "Why that evidence makes the claim more likely."
+        },
+        "verifierChecks": [
+          "claim is what the from passage asserts, with its conditions",
+          "evidence is in the to passage",
+          "the evidence bears on the same subject and scope as the claim"
+        ]
+      }
     },
     {
       "name": "isCorroboratedBy",
@@ -44,7 +69,18 @@
       "aliases": [
         "corroboratedBy"
       ],
-      "inverseAliases": []
+      "inverseAliases": [],
+      "proofTemplate": {
+        "fields": {
+          "claim": "The claim in the source (from).",
+          "result": "The matching result in the target (to), with its scope.",
+          "independence": "What shows the target is independent: a different author, dataset or investigation, as shown in the passage or on its page."
+        },
+        "verifierChecks": [
+          "result matches claim in subject, scope and period",
+          "independence is shown, not assumed; syndicated or same-source copies fail"
+        ]
+      }
     },
     {
       "name": "isConfirmedBy",
@@ -58,7 +94,19 @@
       "aliases": [
         "confirmedBy"
       ],
-      "inverseAliases": []
+      "inverseAliases": [],
+      "proofTemplate": {
+        "fields": {
+          "claim": "The claim in the source (from).",
+          "record": "The decisive evidence in the target (to).",
+          "decisiveBy": "One of: primaryRecord, replication, decisiveCheck.",
+          "coverage": "Why the record covers the same subject, scope and period as the claim."
+        },
+        "verifierChecks": [
+          "the to passage is the primary record, a replication or a decisive check, as stated in decisiveBy",
+          "it covers the claim's scope and period, so no reasonable doubt remains"
+        ]
+      }
     },
     {
       "name": "contradicts",
@@ -66,7 +114,18 @@
       "label": "contradicts",
       "definition": "The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.",
       "iri": "https://brc222.org/schema#contradicts",
-      "aliases": []
+      "aliases": [],
+      "proofTemplate": {
+        "fields": {
+          "assertionFrom": "What the from passage asserts about the subject.",
+          "assertionTo": "What the to passage asserts about the subject.",
+          "conflict": "Why both cannot be true at once, given their scopes and dates."
+        },
+        "verifierChecks": [
+          "each assertion is in its passage",
+          "the scopes and periods overlap, so the conflict is real and not a difference of scope"
+        ]
+      }
     },
     {
       "name": "isRefutedBy",
@@ -80,7 +139,20 @@
       "aliases": [
         "refutedBy"
       ],
-      "inverseAliases": []
+      "inverseAliases": [],
+      "proofTemplate": {
+        "fields": {
+          "claim": "The claim in the source (from).",
+          "evidence": "The evidence in the target (to) against it.",
+          "falsifies": "Why that evidence makes the claim false, not just doubtful.",
+          "timing": "The dates that matter: the period the claim is about, and that the evidence covers it."
+        },
+        "verifierChecks": [
+          "the evidence is in the to passage, not just an opposing assertion",
+          "it shows the claim false within the claim's own scope",
+          "the evidence covers the period the claim is about"
+        ]
+      }
     },
     {
       "name": "isQualifiedBy",
@@ -94,7 +166,19 @@
       "aliases": [
         "qualifiedBy"
       ],
-      "inverseAliases": []
+      "inverseAliases": [],
+      "proofTemplate": {
+        "fields": {
+          "claim": "The claim in the source (from), with its stated scope.",
+          "limit": "The limit, condition or exception the target (to) adds.",
+          "survives": "The narrower claim that both passages allow."
+        },
+        "verifierChecks": [
+          "limit is in the to passage",
+          "the claim as stated is broader than the limit allows",
+          "something survives; if nothing does, the relationship is isRefutedBy or contradicts"
+        ]
+      }
     },
     {
       "name": "extends",
@@ -108,7 +192,19 @@
       "aliases": [],
       "inverseAliases": [
         "extendedBy"
-      ]
+      ],
+      "proofTemplate": {
+        "fields": {
+          "builtOn": "The idea, method or finding in the target (to).",
+          "addition": "What the source (from) adds to it.",
+          "timing": "The two dates, showing the source is later."
+        },
+        "verifierChecks": [
+          "the from passage takes the to passage's idea, method or finding as its starting point",
+          "it adds something beyond it",
+          "from is dated after to"
+        ]
+      }
     },
     {
       "name": "isMemberOf",
@@ -122,7 +218,18 @@
       "aliases": [
         "memberOf"
       ],
-      "inverseAliases": []
+      "inverseAliases": [],
+      "proofTemplate": {
+        "fields": {
+          "member": "The item in the source (from).",
+          "collection": "The collection, series, set or group the target (to) describes.",
+          "criterion": "The membership rule, if stated, and why the item meets it."
+        },
+        "verifierChecks": [
+          "the to passage describes a collection",
+          "the from item meets its rule or is listed in it"
+        ]
+      }
     }
   ]
 }

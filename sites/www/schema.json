@@ -5,6 +5,8 @@
     "CrosswalkBridge": "https://brc222.org/schema#CrosswalkBridge",
     "KnowledgeGraphNode": "https://brc222.org/schema#KnowledgeGraphNode",
     "ValidationEntry": "https://brc222.org/schema#ValidationEntry",
+    "RelationshipProof": "https://brc222.org/schema#RelationshipProof",
+    "RelationshipArgument": "https://brc222.org/schema#RelationshipArgument",
     "TextQuoteSelector": "https://brc222.org/schema#TextQuoteSelector",
     "from": {
       "@id": "https://brc222.org/schema#from",
@@ -63,7 +65,22 @@
     "signature": "https://brc222.org/schema#signature",
     "exact": "https://brc222.org/schema#exact",
     "prefix": "https://brc222.org/schema#prefix",
-    "suffix": "https://brc222.org/schema#suffix"
+    "suffix": "https://brc222.org/schema#suffix",
+    "proof": "https://brc222.org/schema#proof",
+    "argument": "https://brc222.org/schema#argument",
+    "exactSha256": "https://brc222.org/schema#exactSha256",
+    "pageSha256": "https://brc222.org/schema#pageSha256",
+    "retrievedAt": "https://brc222.org/schema#retrievedAt",
+    "snapshot": {
+      "@id": "https://brc222.org/schema#snapshot",
+      "@type": "@id"
+    },
+    "prover": {
+      "@id": "https://brc222.org/schema#prover",
+      "@type": "@id"
+    },
+    "scheme": "https://brc222.org/schema#scheme",
+    "address": "https://brc222.org/schema#address"
   },
   "@type": "DefinedTermSet",
   "name": "BRC-222 OrdinalBridge JSON-LD Schema",
@@ -83,6 +100,6 @@
     "relatedMatch"
   ],
   "vocabulary": "https://brc222.org/vocabulary.json",
-  "version": "2.1.0",
-  "dateModified": "2026-10-07"
+  "version": "2.2.0",
+  "dateModified": "2026-12-02"
 }
