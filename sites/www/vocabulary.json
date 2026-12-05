@@ -1,8 +1,8 @@
 {
-  "version": "2.2.0",
-  "dateModified": "2026-12-02",
+  "version": "2.3.0",
+  "dateModified": "2026-12-05",
   "namespace": "https://brc222.org/schema#",
-  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates alone, to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields.",
+  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates alone, to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields. An entry may list liveEnds ('source', 'target', in the canonical form): the ends that may be a live region anchor, which follows a page region as its content changes. Every other region end is a snapshot.",
   "proofCommonFields": {
     "subject": "What both passages are about, stated specifically enough that a verifier can see it in each quote."
   },
@@ -19,6 +19,9 @@
       "aliases": [],
       "inverseAliases": [
         "citedBy"
+      ],
+      "liveEnds": [
+        "target"
       ],
       "proofTemplate": {
         "fields": {
@@ -219,6 +222,9 @@
         "memberOf"
       ],
       "inverseAliases": [],
+      "liveEnds": [
+        "target"
+      ],
       "proofTemplate": {
         "fields": {
           "member": "The item in the source (from).",

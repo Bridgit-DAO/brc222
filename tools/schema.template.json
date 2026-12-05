@@ -8,6 +8,9 @@
     "RelationshipProof": "https://brc222.org/schema#RelationshipProof",
     "RelationshipArgument": "https://brc222.org/schema#RelationshipArgument",
     "TextQuoteSelector": "https://brc222.org/schema#TextQuoteSelector",
+    "CssSelector": "http://www.w3.org/ns/oa#CssSelector",
+    "XPathSelector": "http://www.w3.org/ns/oa#XPathSelector",
+    "FragmentSelector": "http://www.w3.org/ns/oa#FragmentSelector",
     "from": {
       "@id": "https://brc222.org/schema#from",
       "@type": "@id"
@@ -45,6 +48,17 @@
     "exact": "https://brc222.org/schema#exact",
     "prefix": "https://brc222.org/schema#prefix",
     "suffix": "https://brc222.org/schema#suffix",
+    "value": "https://brc222.org/schema#value",
+    "regionKey": "https://brc222.org/schema#regionKey",
+    "regionKind": "https://brc222.org/schema#regionKind",
+    "scope": "https://brc222.org/schema#scope",
+    "alternatives": {
+      "@id": "https://brc222.org/schema#alternatives",
+      "@container": "@list"
+    },
+    "reading": "https://brc222.org/schema#reading",
+    "contentSha256": "https://brc222.org/schema#contentSha256",
+    "liveEnds": "https://brc222.org/schema#liveEnds",
     "proof": "https://brc222.org/schema#proof",
     "argument": "https://brc222.org/schema#argument",
     "exactSha256": "https://brc222.org/schema#exactSha256",
