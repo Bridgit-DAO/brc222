@@ -178,8 +178,8 @@
   <p>A quote anchors a bridge to words that should not change. A <strong>region</strong> anchors it to the part of a page that holds content which does change: a price, a score, a live feed, a status line, a section of a collaborative pad. The region is the element that wraps that content, and the bridge points at the element, not at what it says.</p>
   <pre><code>"content": {
   "@type": "CssSelector",
-  "value": "[data-brc222-region='btc-price']",
-  "regionKey": "region:btc-price",
+  "value": "[data-anchor='btc-price']",
+  "regionKey": "anchor:btc-price",
   "label": "Bitcoin price",
   "regionKind": "value",
   "scope": "snapshot",
@@ -197,7 +197,7 @@
     <li><code>@type</code>: <code>CssSelector</code>, <code>XPathSelector</code> or <code>FragmentSelector</code> (for <code>#id</code>), as in the <a href="https://www.w3.org/TR/annotation-model/#selectors" target="_blank" rel="noopener noreferrer">W3C Web Annotation model</a>. <code>value</code> finds the element.</li>
     <li><code>regionKey</code> (string): What the region is, and so the end's identity. Use the strongest key the page offers:
       <ul>
-        <li><code>region:&lt;name&gt;</code>: the page marks the element with <code>data-brc222-region="&lt;name&gt;"</code>. This is the publisher's promise that the name keeps meaning that region.</li>
+        <li><code>anchor:&lt;name&gt;</code>: the page marks the element with <code>data-anchor="&lt;name&gt;"</code>. This is the publisher's promise that the name keeps meaning that region.</li>
         <li><code>id:&lt;id&gt;</code>: a hand-written <code>id</code>. Never use an id or class a framework generates.</li>
         <li><code>heading:&lt;text&gt;</code>: a section named by its heading: the heading and everything after it up to the next heading of the same or a higher level. This suits pads and wikis, where the text changes but the heading stays.</li>
         <li><code>label:&lt;role&gt;:&lt;name&gt;</code>: an ARIA role and accessible name, such as <code>label:status:Bitcoin price</code>.</li>
@@ -212,7 +212,8 @@
   <h3>Snapshot and live</h3>
   <p>A <code>snapshot</code> end means the region as it read at <code>reading.at</code>. Its identity is the page, <code>regionKey</code> and <code>contentSha256</code>, so a bridge to Friday's price is not the same bridge as one to Saturday's. A <code>live</code> end means whatever the region shows, now and later. Its identity is the page and <code>regionKey</code> only, so the bridge holds while the content changes.</p>
   <p>Most relationships judge what the content says, and that judgement goes stale when the content changes, so their region ends are snapshots. An end may be live only where the relationship's <code>liveEnds</code> in the <a href="/vocabulary.json">vocabulary</a> names it (the Live end column in <a href="#relationships">Relationship Types</a>).</p>
-  <p><strong>Example.</strong> A news article says "Bitcoin crossed $97,000 on Friday", and a market page wraps its price in <code>&lt;data data-brc222-region="btc-price"&gt;</code>. "The sentence <code>cites</code> the price" is a live bridge: when the price reads $91,000 a week later, the price box is still where the number came from. "The sentence <code>isConfirmedBy</code> the price" must be a snapshot of the $97,412 reading on Friday; as a live bridge it would look false a week later.</p>
+  <p><strong>Example.</strong> A news article says "Bitcoin crossed $97,000 on Friday", and a market page wraps its price in <code>&lt;data data-anchor="btc-price"&gt;</code>. "The sentence <code>cites</code> the price" is a live bridge: when the price reads $91,000 a week later, the price box is still where the number came from. "The sentence <code>isConfirmedBy</code> the price" must be a snapshot of the $97,412 reading on Friday; as a live bridge it would look false a week later.</p>
+  <p>The same holds for a vote count. Gov Hub pads mark a ballot's counts as <code>data-anchor="govhub:&lt;layer&gt;/&lt;pad&gt;#&lt;section&gt;/results"</code>: a post that <code>cites</code> the count can follow it live while voting is open, and a report that <code>isConfirmedBy</code> the final tally points at a snapshot of it.</p>
 
   <h2>Validation Entry</h2>
   <pre><code>{
@@ -342,7 +343,7 @@
 
   <h2 id="changelog">Changelog</h2>
   <ul>
-    <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-brc222-region</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
+    <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
     <li><strong>2.1.0</strong> (2026-10-07): adds <code>isConfirmedBy</code> / <code>confirms</code> (the target settles the source as true: a primary record, a replication or a decisive check). Backward compatible.</li>
     <li><strong>2.0.0</strong> (2026-10-07): relationships come in inverse pairs (<code>isSupportedBy</code> and <code>supports</code> are one bridge), or are symmetric (<code>contradicts</code>: contradiction is mutual, so it has no passive form); <code>direction</code> removed; <code>contextualizes</code> replaced by <code>qualifies</code> / <code>isQualifiedBy</code>; <code>corroborates</code> gains an inverse; <code>is-member-of</code> becomes <code>isMemberOf</code>; <code>relationship</code> expands to an IRI (CiTO where it matches); the vocabulary is published at <a href="/vocabulary.json">/vocabulary.json</a>. Breaking.</li>
