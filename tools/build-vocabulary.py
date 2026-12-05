@@ -8,7 +8,8 @@ Generate the parts of brc222.org that come from the relationship vocabulary.
 Source of truth: sites/www/vocabulary.json. To add a relationship, add an entry
 there (name, inverse, definitions, labels, IRIs; or "symmetric": true with only
 name, label, definition and IRI, for a relationship that reads the same from
-either end) and its proofTemplate (the argument fields a bridger fills in and the
+either end), optional liveEnds (the ends that may be a live region anchor) and
+its proofTemplate (the argument fields a bridger fills in and the
 checks a verifier runs), and bump "version" and "dateModified", then run this
 script. Nothing else on this site needs editing.
 
@@ -89,6 +90,10 @@ def load_vocabulary() -> dict:
         checks = proof.get("verifierChecks")
         if not isinstance(checks, list) or not checks or not all(isinstance(c, str) and c.strip() for c in checks):
             raise SystemExit(f"vocabulary: {rel['name']!r} proofTemplate needs a non-empty list 'verifierChecks'")
+        live = rel.get("liveEnds", [])
+        if (not isinstance(live, list) or len(set(live)) != len(live)
+                or not set(live) <= {"source", "target"} or ("liveEnds" in rel and not live)):
+            raise SystemExit(f"vocabulary: {rel['name']!r} liveEnds must be a non-empty list of 'source' and/or 'target'")
         for iri in (rel["iri"],) if symmetric else (rel["iri"], rel["inverseIri"]):
             if iri in iris:
                 raise SystemExit(f"vocabulary: IRI {iri} used by {iris[iri]!r} and {rel['name']!r}")
@@ -124,10 +129,11 @@ def build_table(vocab: dict) -> str:
             tail = '<td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td>'
         else:
             tail = f"<td><code>{esc(rel['inverse'])}</code></td><td>{esc(rel['inverseDefinition'])}</td>"
-        rows.append(f"      <tr><td><code>{esc(rel['name'])}</code></td><td>{esc(rel['definition'])}</td>{tail}</tr>")
+        live = ", ".join(f"<code>{'from' if e == 'source' else 'to'}</code>" for e in rel.get("liveEnds", [])) or "Snapshot only"
+        rows.append(f"      <tr><td><code>{esc(rel['name'])}</code></td><td>{esc(rel['definition'])}</td>{tail}<td>{live}</td></tr>")
     return (
         f"{START}\n  <div class=\"table-wrap\">\n  <table>\n"
-        "    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th></tr></thead>\n"
+        "    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th><th>Live end</th></tr></thead>\n"
         "    <tbody>\n" + "\n".join(rows) + "\n    </tbody>\n  </table>\n  </div>\n  " + END
     )
 

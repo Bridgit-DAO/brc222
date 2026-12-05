@@ -86,7 +86,7 @@
     <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
     <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
   </ul>
-  <p class="note">Version 2.2.0 (2026-12-02). A bridge can now carry a <a href="#proof">proof of relationship</a> from its maker. See the <a href="#changelog">changelog</a>.</p>
+  <p class="note">Version 2.3.0 (2026-12-05). A bridge end can now be a <a href="#regions">region</a> of a page whose content changes, such as a price, a feed or a section of a pad. See the <a href="#changelog">changelog</a>.</p>
 
   <h2>@context</h2>
   <pre><code>"@context": "https://brc222.org/schema"</code></pre>
@@ -122,17 +122,17 @@
   <!-- vocabulary:table:start -->
   <div class="table-wrap">
   <table>
-    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th></tr></thead>
+    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th><th>Live end</th></tr></thead>
     <tbody>
-      <tr><td><code>cites</code></td><td>The source quotes or references the target.</td><td><code>isCitedBy</code></td><td>The source is quoted or referenced by the target.</td></tr>
-      <tr><td><code>isSupportedBy</code></td><td>The target gives evidence or argument in favour of the source, which is typically a claim. The target need not be independent of it.</td><td><code>supports</code></td><td>The source gives evidence or argument in favour of the target. The source need not be independent of it.</td></tr>
-      <tr><td><code>isCorroboratedBy</code></td><td>The target independently confirms the source: a separate account, dataset or investigation reaching the same result.</td><td><code>corroborates</code></td><td>The source independently confirms the target: a separate account, dataset or investigation reaching the same result.</td></tr>
-      <tr><td><code>isConfirmedBy</code></td><td>The target settles the source as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td><code>confirms</code></td><td>The source settles the target as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td></tr>
-      <tr><td><code>contradicts</code></td><td>The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td></tr>
-      <tr><td><code>isRefutedBy</code></td><td>The target shows the source to be false, with evidence.</td><td><code>refutes</code></td><td>The source shows the target to be false, with evidence.</td></tr>
-      <tr><td><code>isQualifiedBy</code></td><td>The target limits, conditions or distinguishes the source: it holds, but not as broadly or as simply as stated.</td><td><code>qualifies</code></td><td>The source limits, conditions or distinguishes the target: it holds, but not as broadly or as simply as stated.</td></tr>
-      <tr><td><code>extends</code></td><td>The source builds on the target, taking its idea, method or finding further.</td><td><code>isExtendedBy</code></td><td>The source&#x27;s idea, method or finding is taken further by the target.</td></tr>
-      <tr><td><code>isMemberOf</code></td><td>The source belongs to the collection, series, set or group the target describes.</td><td><code>hasMember</code></td><td>The source is a collection, series, set or group that includes the target.</td></tr>
+      <tr><td><code>cites</code></td><td>The source quotes or references the target.</td><td><code>isCitedBy</code></td><td>The source is quoted or referenced by the target.</td><td><code>to</code></td></tr>
+      <tr><td><code>isSupportedBy</code></td><td>The target gives evidence or argument in favour of the source, which is typically a claim. The target need not be independent of it.</td><td><code>supports</code></td><td>The source gives evidence or argument in favour of the target. The source need not be independent of it.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isCorroboratedBy</code></td><td>The target independently confirms the source: a separate account, dataset or investigation reaching the same result.</td><td><code>corroborates</code></td><td>The source independently confirms the target: a separate account, dataset or investigation reaching the same result.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isConfirmedBy</code></td><td>The target settles the source as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td><code>confirms</code></td><td>The source settles the target as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td>Snapshot only</td></tr>
+      <tr><td><code>contradicts</code></td><td>The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td><td>Snapshot only</td></tr>
+      <tr><td><code>isRefutedBy</code></td><td>The target shows the source to be false, with evidence.</td><td><code>refutes</code></td><td>The source shows the target to be false, with evidence.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isQualifiedBy</code></td><td>The target limits, conditions or distinguishes the source: it holds, but not as broadly or as simply as stated.</td><td><code>qualifies</code></td><td>The source limits, conditions or distinguishes the target: it holds, but not as broadly or as simply as stated.</td><td>Snapshot only</td></tr>
+      <tr><td><code>extends</code></td><td>The source builds on the target, taking its idea, method or finding further.</td><td><code>isExtendedBy</code></td><td>The source&#x27;s idea, method or finding is taken further by the target.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isMemberOf</code></td><td>The source belongs to the collection, series, set or group the target describes.</td><td><code>hasMember</code></td><td>The source is a collection, series, set or group that includes the target.</td><td><code>to</code></td></tr>
     </tbody>
   </table>
   </div>
@@ -148,7 +148,7 @@
     "exact": "The quoted content",
     "prefix": "text before",
     "suffix": "text after"
-  },
+  } | <a href="#regions">region selector</a>,
   "metadata": {
     "title": "Optional title",
     "author": "Author or creator",
@@ -161,7 +161,7 @@
     <li><code>@type</code> defines content type</li>
     <li><code>@id</code> is the unique URL or blockchain reference</li>
     <li><code>blockchain</code> identifies the chain the content resides on</li>
-    <li><code>content</code> supports sub-targeting within a resource</li>
+    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>) or a <a href="#regions">region</a></li>
     <li><code>metadata</code> provides optional contextual descriptors</li>
   </ul>
 
@@ -173,6 +173,46 @@
   "suffix": "After text"
 }</code></pre>
   <p>Supports precise text selection and resilience to minor text changes.</p>
+
+  <h2 id="regions">Region Selector (changing content)</h2>
+  <p>A quote anchors a bridge to words that should not change. A <strong>region</strong> anchors it to the part of a page that holds content which does change: a price, a score, a live feed, a status line, a section of a collaborative pad. The region is the element that wraps that content, and the bridge points at the element, not at what it says.</p>
+  <pre><code>"content": {
+  "@type": "CssSelector",
+  "value": "[data-brc222-region='btc-price']",
+  "regionKey": "region:btc-price",
+  "label": "Bitcoin price",
+  "regionKind": "value",
+  "scope": "snapshot",
+  "reading": {
+    "at": "2026-12-04T14:00:00Z",
+    "contentSha256": "5be1c0d2...",
+    "text": "$97,412"
+  },
+  "alternatives": [
+    { "@type": "XPathSelector", "value": "/html/body/main/section[2]/data" }
+  ]
+}</code></pre>
+  <h3>Fields:</h3>
+  <ul>
+    <li><code>@type</code>: <code>CssSelector</code>, <code>XPathSelector</code> or <code>FragmentSelector</code> (for <code>#id</code>), as in the <a href="https://www.w3.org/TR/annotation-model/#selectors" target="_blank" rel="noopener noreferrer">W3C Web Annotation model</a>. <code>value</code> finds the element.</li>
+    <li><code>regionKey</code> (string): What the region is, and so the end's identity. Use the strongest key the page offers:
+      <ul>
+        <li><code>region:&lt;name&gt;</code>: the page marks the element with <code>data-brc222-region="&lt;name&gt;"</code>. This is the publisher's promise that the name keeps meaning that region.</li>
+        <li><code>id:&lt;id&gt;</code>: a hand-written <code>id</code>. Never use an id or class a framework generates.</li>
+        <li><code>heading:&lt;text&gt;</code>: a section named by its heading: the heading and everything after it up to the next heading of the same or a higher level. This suits pads and wikis, where the text changes but the heading stays.</li>
+        <li><code>label:&lt;role&gt;:&lt;name&gt;</code>: an ARIA role and accessible name, such as <code>label:status:Bitcoin price</code>.</li>
+      </ul>
+    </li>
+    <li><code>label</code> (string, optional): The region's human name.</li>
+    <li><code>regionKind</code> (string, optional): What kind of change to expect: <code>value</code>, <code>feed</code>, <code>status</code> or <code>section</code>.</li>
+    <li><code>scope</code>: <code>snapshot</code> (the default) or <code>live</code>. See below.</li>
+    <li><code>reading</code> (object): The region as the maker saw it: <code>at</code> (ISO 8601 date-time), <code>contentSha256</code> (SHA-256 of the region's text with runs of whitespace collapsed to one space) and, optionally, <code>text</code>. Required for a snapshot; optional for a live end.</li>
+    <li><code>alternatives</code> (list, optional): Other selectors for the same element, tried in order when <code>value</code> no longer matches. They never change identity.</li>
+  </ul>
+  <h3>Snapshot and live</h3>
+  <p>A <code>snapshot</code> end means the region as it read at <code>reading.at</code>. Its identity is the page, <code>regionKey</code> and <code>contentSha256</code>, so a bridge to Friday's price is not the same bridge as one to Saturday's. A <code>live</code> end means whatever the region shows, now and later. Its identity is the page and <code>regionKey</code> only, so the bridge holds while the content changes.</p>
+  <p>Most relationships judge what the content says, and that judgement goes stale when the content changes, so their region ends are snapshots. An end may be live only where the relationship's <code>liveEnds</code> in the <a href="/vocabulary.json">vocabulary</a> names it (the Live end column in <a href="#relationships">Relationship Types</a>).</p>
+  <p><strong>Example.</strong> A news article says "Bitcoin crossed $97,000 on Friday", and a market page wraps its price in <code>&lt;data data-brc222-region="btc-price"&gt;</code>. "The sentence <code>cites</code> the price" is a live bridge: when the price reads $91,000 a week later, the price box is still where the number came from. "The sentence <code>isConfirmedBy</code> the price" must be a snapshot of the $97,412 reading on Friday; as a live bridge it would look false a week later.</p>
 
   <h2>Validation Entry</h2>
   <pre><code>{
@@ -208,7 +248,7 @@
 }</code></pre>
 
   <h3>Anchor proof (<code>from</code>, <code>to</code>)</h3>
-  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge.</p>
+  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge. For a <a href="#regions">region</a> end, <code>contentSha256</code> (the region's text, hashed the same way) takes the place of <code>exactSha256</code>.</p>
   <ul>
     <li><code>exactSha256</code> (string): SHA-256 of the anchor's <code>exact</code> text with runs of whitespace collapsed to one space.</li>
     <li><code>retrievedAt</code> (ISO 8601 date-time): When the maker read the page.</li>
@@ -245,7 +285,7 @@
   <h3>Verifying a proof</h3>
   <ol>
     <li>Check the signature against the maker's address.</li>
-    <li>Check each <code>exactSha256</code> against its anchor, and find each quote on the page or in the snapshot.</li>
+    <li>Check each <code>exactSha256</code> against its anchor, and find each quote on the page or in the snapshot. For a region end, find the region by its selectors; for a snapshot, check its <code>contentSha256</code> against the region in the snapshot; for a live end, check the region still exists on the page.</li>
     <li>Test each field of the argument against the two passages, using the template's checks. Each is a yes or no question.</li>
     <li>If every check passes, add a validation entry. If one fails, record a dispute that names the field.</li>
   </ol>
@@ -302,6 +342,7 @@
 
   <h2 id="changelog">Changelog</h2>
   <ul>
+    <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-brc222-region</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
     <li><strong>2.1.0</strong> (2026-10-07): adds <code>isConfirmedBy</code> / <code>confirms</code> (the target settles the source as true: a primary record, a replication or a decisive check). Backward compatible.</li>
     <li><strong>2.0.0</strong> (2026-10-07): relationships come in inverse pairs (<code>isSupportedBy</code> and <code>supports</code> are one bridge), or are symmetric (<code>contradicts</code>: contradiction is mutual, so it has no passive form); <code>direction</code> removed; <code>contextualizes</code> replaced by <code>qualifies</code> / <code>isQualifiedBy</code>; <code>corroborates</code> gains an inverse; <code>is-member-of</code> becomes <code>isMemberOf</code>; <code>relationship</code> expands to an IRI (CiTO where it matches); the vocabulary is published at <a href="/vocabulary.json">/vocabulary.json</a>. Breaking.</li>
