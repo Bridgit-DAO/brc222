@@ -109,7 +109,7 @@ Fetching the context from Python: brc222.org (behind Cloudflare) returns 403 to 
 
 ## 6. Crosswalk bridges
 
-Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, optional `identifier`, `label`). The link is a **required** `match`, read "`from` *match* `to`": `exactMatch`, `closeMatch`, `broadMatch` (`from` is broader), `narrowMatch` (`from` is narrower), `relatedMatch`. These are the SKOS mapping properties. There is no default and no `direction`: swap the ends and a `broadMatch` becomes a `narrowMatch`; exact, close and related read the same either way.
+Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, optional `identifier`, `label`). The link is a **required** `match`, read "`from` *match* `to`": `exactMatch`, `closeMatch`, `broadMatch` (`to` is broader), `narrowMatch` (`to` is narrower), `relatedMatch`. These are the SKOS mapping properties, in the SKOS direction (2.3.1 corrected this; earlier text had broad and narrow reversed). There is no default and no `direction`: swap the ends and a `broadMatch` becomes a `narrowMatch`; exact, close and related read the same either way.
 
 ## 7. Where bridges live and how to use them
 

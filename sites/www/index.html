@@ -87,7 +87,7 @@
     <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
     <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
   </ul>
-  <p class="note">Version 2.3.0 (2026-12-05). A bridge end can now be a <a href="#regions">region</a> of a page whose content changes, such as a price, a feed or a section of a pad. See the <a href="#changelog">changelog</a>.</p>
+  <p class="note">Version 2.3.1 (2026-12-22). A bridge end can now be a <a href="#regions">region</a> of a page whose content changes, such as a price, a feed or a section of a pad. See the <a href="#changelog">changelog</a>.</p>
 
   <h2>@context</h2>
   <pre><code>"@context": "https://brc222.org/schema"</code></pre>
@@ -332,7 +332,7 @@
     <li><code>@type</code> (string): Fixed value "CrosswalkBridge"</li>
     <li><code>@id</code>, <code>explanation</code>, <code>validation</code>: As for <code>OrdinalBridge</code>.</li>
     <li><code>from</code> / <code>to</code> (object): A <code>KnowledgeGraphNode</code> in each graph.</li>
-    <li><code>match</code> (string, required): How closely the two nodes correspond, read as "<code>from</code> <em>match</em> <code>to</code>". Values: <code>exactMatch</code>, <code>closeMatch</code>, <code>broadMatch</code> (<code>from</code> is broader than <code>to</code>), <code>narrowMatch</code> (<code>from</code> is narrower than <code>to</code>), <code>relatedMatch</code>. These map to the <a href="https://www.w3.org/TR/skos-reference/#mapping" target="_blank" rel="noopener noreferrer">SKOS mapping properties</a> of the same names, so a crosswalk can be read as a SKOS mapping. There is no default: the strength of the match is part of what verifiers attest to.</li>
+    <li><code>match</code> (string, required): How closely the two nodes correspond, read as "<code>from</code> <em>match</em> <code>to</code>". Values: <code>exactMatch</code>, <code>closeMatch</code>, <code>broadMatch</code> (<code>to</code> is broader than <code>from</code>), <code>narrowMatch</code> (<code>to</code> is narrower than <code>from</code>), <code>relatedMatch</code>. These map to the <a href="https://www.w3.org/TR/skos-reference/#mapping" target="_blank" rel="noopener noreferrer">SKOS mapping properties</a> of the same names and point the same way, so a crosswalk can be read as a SKOS mapping. There is no default: the strength of the match is part of what verifiers attest to.</li>
     <li>Crosswalk matches follow the same principle as relationship pairs: swap the ends and a <code>broadMatch</code> becomes a <code>narrowMatch</code>, while exact, close and related matches read the same either way.</li>
   </ul>
 
@@ -354,6 +354,7 @@
 
   <h2 id="changelog">Changelog</h2>
   <ul>
+    <li><strong>2.3.1</strong> (2026-12-22): corrects which end of a <a href="#crosswalk">crosswalk</a> is broader. "<code>from</code> <code>broadMatch</code> <code>to</code>" means <code>to</code> is broader, and <code>narrowMatch</code> means <code>to</code> is narrower, as in SKOS. The text said the opposite while the terms mapped to the SKOS properties. A crosswalk written to the earlier text needs <code>broadMatch</code> and <code>narrowMatch</code> swapped.</li>
     <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-11-16): adds the optional <code>inscriptionId</code> term and defines <a href="#inscribed">inscribed bridges</a> (content type, body, what must match; asserted and proven). Relationships unchanged. Backward compatible.</li>
