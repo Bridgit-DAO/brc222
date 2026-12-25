@@ -1,6 +1,6 @@
 # Briefing: the BRC-222 bridge schema
 
-For any project that needs to **read, write, display or reason about bridges**. Self-contained; written 2026-10-07 against vocabulary **2.0.0**. The authoritative sources are linked at the end. If this document and those disagree, they win.
+For any project that needs to **read, write, display or reason about bridges**. Self-contained; written 2026-10-07, last updated 2026-12-24 for vocabulary **2.4.0**. The authoritative sources are linked at the end. If this document and those disagree, they win.
 
 ## 1. What a bridge is
 
@@ -44,7 +44,7 @@ A bridge may carry an optional `proof`, supplied by its maker, that shows why th
 
 ## 3. Relationships: inverse pairs
 
-Every relationship is an **inverse pair**, or is **symmetric** (its own inverse, because it reads the same from either end; only `contradicts` today). **"A R B" and "B inverse(R) A" are the same bridge**, written from opposite ends, so a bridge can be constructed from either end. It is stored **once**, in the **canonical form** (the first column), with the claim as `from`. A symmetric relationship needs no swap: "A contradicts B" is "B contradicts A".
+Every relationship is an **inverse pair**, or is **symmetric** (its own inverse, because it reads the same from either end: `contradicts` and `sameItemAs`). **"A R B" and "B inverse(R) A" are the same bridge**, written from opposite ends, so a bridge can be constructed from either end. It is stored **once**, in the **canonical form** (the first column), with the claim as `from`. A symmetric relationship needs no swap: "A contradicts B" is "B contradicts A".
 
 <!-- vocabulary:briefing-table:start -->
 | Canonical | Family | Inverse | Canonical form means | Maps to |
@@ -97,7 +97,7 @@ Read each as "`from` *relationship* `to`". Full definitions for both forms: http
 
 ### The one algorithm every consumer needs
 
-Normalise the input (lower-case, keep only letters and digits), look it up among every `name`, `inverse` and alias in the vocabulary, and get back the canonical name plus whether it was the inverse. If it was, **swap `from` and `to`** (URL, anchor, content type, hash) before storing or comparing. A symmetric relationship (`contradicts`) is its own inverse and never reports a swap.
+Normalise the input (lower-case, keep only letters and digits), look it up among every `name`, `inverse` and alias in the vocabulary, and get back the canonical name plus whether it was the inverse. If it was, **swap `from` and `to`** (URL, anchor, content type, hash) before storing or comparing. A symmetric relationship (`contradicts`, `sameItemAs`) is its own inverse and never reports a swap.
 
 ```python
 import re
@@ -113,7 +113,7 @@ const hit = lookup.get(norm(raw));      // { name, swapped } or undefined => rej
 if (hit?.swapped) [src, dst] = [dst, src];
 ```
 
-Matching ignores case and punctuation, so `is-supported-by`, `Is Supported By` and `isSupportedBy` are the same. Aliases (for example the old Canopi label "supported by") are accepted on input only and never output. The old "contradicted by" is not an alias: `contradicts` is symmetric and accepts only its own name.
+Matching ignores case and punctuation, so `is-supported-by`, `Is Supported By` and `isSupportedBy` are the same. Aliases (for example the old Canopi label "supported by") are accepted on input only and never output. The old "contradicted by" is not an alias: `contradicts` is symmetric and has no passive form.
 
 ## 4. The vocabulary is data: do not hardcode names
 
@@ -121,7 +121,7 @@ Matching ignores case and punctuation, so `is-supported-by`, `Is Supported By` a
 
 - **Vendor a copy** and drive validation, UI, error messages and filters from it. The Bridge Registry and Canopi both do. Nothing in their code names a relationship, so adding one is a new JSON entry.
 - Each vendored copy needs a `--check` that fails when it falls behind the published file.
-- **To add a relationship:** add one entry to `sites/www/vocabulary.json` in the `brc222` repo, bump `version` and `dateModified`, run `python3 tools/build-vocabulary.py` (it refuses duplicate names, alias collisions and reused IRIs), deploy, then sync each consumer. Details in that repo's README.
+- **To add a relationship:** add one entry to `sites/www/vocabulary.json` in the `brc222` repo, bump `version` and `dateModified`, run `python3 tools/build-vocabulary.py` (it refuses duplicate names, alias collisions and reused IRIs), release it, then sync each consumer. Details in that repo's README.
 - A relationship must pass the test in section 3 before it goes in.
 
 ## 5. RDF
@@ -166,16 +166,15 @@ Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, opti
 
 **Displaying.** Show a bridge **in the voice of the page it appears on**: "supported by B" on the claim, "supports A" on the evidence; use `label` / `inverseLabel`; a symmetric relationship shows the same label on both. Do not show raw identifiers. To show how far a claim spread, count `isCitedBy` bridges on its source.
 
-## 8. Status (2026-10-07) and known gaps
+## 8. Status (2026-12-24) and known gaps
 
-The decisions are recorded in the Metaweb second-edition plan (D23, D28, D29; a D30 for the pairs change and the matching Chapter 11 wording are still to be written).
-
-- **Live and consistent:** BRC-222 **2.0.0** (spec, schema, `vocabulary.json`); the **Bridge Registry** (restarted on the merged code, public API read-only); **Canopi** (server, public feed, and the web embed's bridge panel with the pair picker and Swap control); the registry's sync from Canopi's feed. Both stored bridges read `contradicts` everywhere: the registry, the feed and Canopi's statistics.
-- **Not yet live:** the Chrome extension's new picker and Swap control, which reach extension users with its next release. Until then, an older extension that sends a retired name (`contextualizes`, `contradicted by`) or a `direction` gets a 400.
-- **Deduplication is live.** The same bridge submitted again, from either end, is an **endorsement** of the first, not a second bridge (section 7). Not built yet: using endorsement counts for ranking or verification, and an endpoint to endorse without re-submitting.
-- **Registry writes are unauthenticated**, hence read-only public access.
-- **Crosswalk bridges** are specified but not stored or produced anywhere yet.
-- **Data volume is tiny:** two bridges exist. Changing vocabulary now is cheap; it gets expensive with volume.
+- **What the published site has:** check `version` in https://brc222.org/vocabulary.json. 2.4.0 adds the mechanics and lineage relationships, times in video and audio, and content labels.
+- **Consumers lag the spec.** The Bridge Registry, the Overweb registry and Canopi each vendor a copy of the vocabulary, so a new relationship works there only after that copy is synced. Send a new name to a consumer that has not synced and it is refused.
+- **Times in the registry's JSON-LD:** until the registry supports 2.4.0, its `?format=jsonld` output leaves out the time of a video end.
+- **Content labels** are specified here. No registry stores them yet, and who reviews a disputed label is not decided.
+- **Judging a mechanics or lineage bridge:** an AI judge that reads only captions cannot see a silent reaction or hear a sample. Use a credit on the page where `pageCredit` is true, or a person.
+- **Deduplication is live.** The same bridge submitted again, from either end, is an **endorsement** of the first, not a second bridge (section 7). Endorsement counts are not used for ranking or verification.
+- **Crosswalk bridges** are specified. Check the registry's own docs for what it stores.
 
 ## 9. Do and don't
 
@@ -183,6 +182,7 @@ The decisions are recorded in the Metaweb second-edition plan (D23, D28, D29; a 
 - **Don't** hardcode relationship names, invent new ones outside the vocabulary, or reintroduce `direction`, `amplifies`, `contextualizes`, `isContradictedBy`, `timeline` or `related`.
 - **Don't** tolerate `direction` for "older clients". There are none worth keeping, and silently ignoring `to-from` would invert a bridge's meaning.
 - **Don't** treat a bridge as proof. It is a *claim* that one passage relates to another; it is verified only when it carries attestations.
+- **Don't** state a fake as a fact about a person. A label says "appears to be", with a name and reasons.
 - **Don't** put personal data in a bridge or inscribe one without the author's consent: inscription is public and permanent.
 
 ## 10. Links
