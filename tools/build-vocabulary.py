@@ -8,7 +8,7 @@ Generate the parts of brc222.org that come from the relationship vocabulary.
 Source of truth: sites/www/vocabulary.json. To add a relationship, add an entry
 there (name, inverse, definitions, labels, IRIs; or "symmetric": true with only
 name, label, definition and IRI, for a relationship that reads the same from
-either end), optional liveEnds (the ends that may be a live region anchor) and
+either end), its family ("meaning" or "mechanics"), optional liveEnds (the ends that may be a live region anchor) and
 its proofTemplate (the argument fields a bridger fills in and the
 checks a verifier runs), and bump "version" and "dateModified", then run this
 script. Nothing else on this site needs editing.
@@ -39,6 +39,7 @@ P_START, P_END = "<!-- vocabulary:proof-table:start -->", "<!-- vocabulary:proof
 B_START, B_END = "<!-- vocabulary:briefing-table:start -->", "<!-- vocabulary:briefing-table:end -->"
 PAIR_FIELDS = ("name", "label", "definition", "inverse", "inverseLabel", "inverseDefinition", "iri", "inverseIri")
 SYMMETRIC_FIELDS = ("name", "label", "definition", "iri")
+FAMILIES = ("meaning", "mechanics")
 INVERSE_FIELDS = ("inverse", "inverseLabel", "inverseDefinition", "inverseIri", "inverseAliases")
 
 
@@ -66,6 +67,8 @@ def load_vocabulary() -> dict:
         for f in (SYMMETRIC_FIELDS if symmetric else PAIR_FIELDS):
             if not isinstance(rel.get(f), str) or not rel[f].strip():
                 raise SystemExit(f"vocabulary: {rel.get('name', '?')!r} is missing {f!r}")
+        if rel.get("family") not in FAMILIES:
+            raise SystemExit(f"vocabulary: {rel['name']!r} needs a family, one of {', '.join(FAMILIES)}")
         for f in ("aliases",) if symmetric else ("aliases", "inverseAliases"):
             if not isinstance(rel.get(f), list):
                 raise SystemExit(f"vocabulary: {rel['name']!r} needs a list {f!r}")
@@ -130,10 +133,10 @@ def build_table(vocab: dict) -> str:
         else:
             tail = f"<td><code>{esc(rel['inverse'])}</code></td><td>{esc(rel['inverseDefinition'])}</td>"
         live = ", ".join(f"<code>{'from' if e == 'source' else 'to'}</code>" for e in rel.get("liveEnds", [])) or "Snapshot only"
-        rows.append(f"      <tr><td><code>{esc(rel['name'])}</code></td><td>{esc(rel['definition'])}</td>{tail}<td>{live}</td></tr>")
+        rows.append(f"      <tr><td><code>{esc(rel['name'])}</code></td><td>{esc(rel['family'].capitalize())}</td><td>{esc(rel['definition'])}</td>{tail}<td>{live}</td></tr>")
     return (
         f"{START}\n  <div class=\"table-wrap\">\n  <table>\n"
-        "    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th><th>Live end</th></tr></thead>\n"
+        "    <thead><tr><th>Canonical</th><th>Family</th><th>Definition</th><th>Inverse</th><th>Definition of the inverse</th><th>Live end</th></tr></thead>\n"
         "    <tbody>\n" + "\n".join(rows) + "\n    </tbody>\n  </table>\n  </div>\n  " + END
     )
 
@@ -155,11 +158,11 @@ def build_proof_table(vocab: dict) -> str:
 
 
 def build_briefing_table(vocab: dict) -> str:
-    rows = ["| Canonical | Inverse | Canonical form means | Maps to |", "|---|---|---|---|"]
+    rows = ["| Canonical | Family | Inverse | Canonical form means | Maps to |", "|---|---|---|---|---|"]
     for rel in vocab["relationships"]:
         source = "CiTO" if "purl.org/spar/cito" in rel["iri"] else "BRC-222"
         inverse = "*(symmetric)*" if rel.get("symmetric") is True else f"`{rel['inverse']}`"
-        rows.append(f"| `{rel['name']}` | {inverse} | {rel['definition']} | {source} |")
+        rows.append(f"| `{rel['name']}` | {rel['family']} | {inverse} | {rel['definition']} | {source} |")
     return f"{B_START}\n" + "\n".join(rows) + f"\n{B_END}"
 
 

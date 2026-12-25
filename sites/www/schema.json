@@ -41,6 +41,12 @@
     "isExtendedBy": "http://purl.org/spar/cito/isExtendedBy",
     "isMemberOf": "https://brc222.org/schema#isMemberOf",
     "hasMember": "https://brc222.org/schema#hasMember",
+    "reactsTo": "https://brc222.org/schema#reactsTo",
+    "hasReactionFrom": "https://brc222.org/schema#hasReactionFrom",
+    "repliesTo": "http://purl.org/spar/cito/repliesTo",
+    "hasReplyFrom": "http://purl.org/spar/cito/hasReplyFrom",
+    "clipsFrom": "http://purl.org/spar/cito/includesExcerptFrom",
+    "isClippedBy": "http://purl.org/spar/cito/providesExcerptFor",
     "match": {
       "@id": "https://brc222.org/schema#match",
       "@type": "@vocab"
@@ -71,6 +77,14 @@
     "suffix": "https://brc222.org/schema#suffix",
     "inscriptionId": "https://brc222.org/schema#inscriptionId",
     "value": "https://brc222.org/schema#value",
+    "conformsTo": {
+      "@id": "http://purl.org/dc/terms/conformsTo",
+      "@type": "@id"
+    },
+    "refinedBy": {
+      "@id": "http://www.w3.org/ns/oa#refinedBy",
+      "@type": "@id"
+    },
     "regionKey": "https://brc222.org/schema#regionKey",
     "regionKind": "https://brc222.org/schema#regionKind",
     "scope": "https://brc222.org/schema#scope",
@@ -115,6 +129,6 @@
     "relatedMatch"
   ],
   "vocabulary": "https://brc222.org/vocabulary.json",
-  "version": "2.3.1",
-  "dateModified": "2026-12-22"
+  "version": "2.4.0",
+  "dateModified": "2026-12-24"
 }

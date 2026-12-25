@@ -87,7 +87,7 @@
     <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
     <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
   </ul>
-  <p class="note">Version 2.3.1 (2026-12-22). A bridge end can now be a <a href="#regions">region</a> of a page whose content changes, such as a price, a feed or a section of a pad. See the <a href="#changelog">changelog</a>.</p>
+  <p class="note">Version 2.4.0 (2026-12-24). New: <a href="#families">bridges for what one item does with another</a> (reacts to, replies to, clips from), and ends that are a <a href="#time">stretch of time</a> in a video or recording. See the <a href="#changelog">changelog</a>.</p>
 
   <h2>@context</h2>
   <pre><code>"@context": "https://brc222.org/schema"</code></pre>
@@ -121,20 +121,27 @@
   <h2 id="relationships">Relationship Types</h2>
   <p>Every relationship comes as an <strong>inverse pair</strong>, or is <strong>symmetric</strong> (its own inverse, because it reads the same from either end). "A <code>isSupportedBy</code> B" and "B <code>supports</code> A" are the same bridge, written from opposite ends, so a bridge can be constructed from either end. There is no direction field. A bridge is stored and published in its <strong>canonical form</strong>, the first column, with the claim (or the thing being described) as <code>from</code>; an input in the inverse form is turned around. Each page then shows the bridge in its own voice: "supported by B" on the claim, "supports A" on the evidence.</p>
   <p>Every relationship can be judged from the two anchored passages and their dates alone; that is what verifiers attest to. The relationships escalate: <code>supports</code> gives evidence for, <code>corroborates</code> adds that the evidence is independent; <code>contradicts</code> says two passages conflict without saying who is right, <code>refutes</code> says one is false, with evidence.</p>
+  <h3 id="families">Meaning and mechanics</h3>
+  <p>Relationships come in two families. <strong>Meaning</strong> says how one passage bears on the truth, scope or idea of the other: <code>supports</code>, <code>contradicts</code>, <code>extends</code>. <strong>Mechanics</strong> says what one item does with the other, whatever it thinks of it: a video <code>reactsTo</code> another, a post <code>repliesTo</code> another, a short <code>clipsFrom</code> a longer talk. None of these is tied to one platform; a letter to the editor replies, and a blog post that quotes a paragraph and responds to it reacts.</p>
+  <p>A bridge carries one relationship. When a reaction also takes a position, make two bridges, one from each family: "B <code>reactsTo</code> A" and "B <code>contradicts</code> A". Anchor each one where it holds, so the reaction can span a whole segment while the contradiction points at one sentence. They are verified apart, and one can stand when the other fails. An app may offer both in one step and show them together.</p>
+  <p>Between the same two ends, use the most specific mechanics relationship that holds: <code>repliesTo</code> when it answers the maker, else <code>reactsTo</code> when it responds, else <code>cites</code> when it only points. <code>clipsFrom</code> is about the copied footage or text, so it often has ends of its own. A longer chain needs no relationship of its own: follow the reactions from one item to the next.</p>
   <!-- vocabulary:table:start -->
   <div class="table-wrap">
   <table>
-    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th><th>Live end</th></tr></thead>
+    <thead><tr><th>Canonical</th><th>Family</th><th>Definition</th><th>Inverse</th><th>Definition of the inverse</th><th>Live end</th></tr></thead>
     <tbody>
-      <tr><td><code>cites</code></td><td>The source quotes or references the target.</td><td><code>isCitedBy</code></td><td>The source is quoted or referenced by the target.</td><td><code>to</code></td></tr>
-      <tr><td><code>isSupportedBy</code></td><td>The target gives evidence or argument in favour of the source, which is typically a claim. The target need not be independent of it.</td><td><code>supports</code></td><td>The source gives evidence or argument in favour of the target. The source need not be independent of it.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isCorroboratedBy</code></td><td>The target independently confirms the source: a separate account, dataset or investigation reaching the same result.</td><td><code>corroborates</code></td><td>The source independently confirms the target: a separate account, dataset or investigation reaching the same result.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isConfirmedBy</code></td><td>The target settles the source as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td><code>confirms</code></td><td>The source settles the target as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td>Snapshot only</td></tr>
-      <tr><td><code>contradicts</code></td><td>The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td><td>Snapshot only</td></tr>
-      <tr><td><code>isRefutedBy</code></td><td>The target shows the source to be false, with evidence.</td><td><code>refutes</code></td><td>The source shows the target to be false, with evidence.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isQualifiedBy</code></td><td>The target limits, conditions or distinguishes the source: it holds, but not as broadly or as simply as stated.</td><td><code>qualifies</code></td><td>The source limits, conditions or distinguishes the target: it holds, but not as broadly or as simply as stated.</td><td>Snapshot only</td></tr>
-      <tr><td><code>extends</code></td><td>The source builds on the target, taking its idea, method or finding further.</td><td><code>isExtendedBy</code></td><td>The source&#x27;s idea, method or finding is taken further by the target.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isMemberOf</code></td><td>The source belongs to the collection, series, set or group the target describes.</td><td><code>hasMember</code></td><td>The source is a collection, series, set or group that includes the target.</td><td><code>to</code></td></tr>
+      <tr><td><code>cites</code></td><td>Mechanics</td><td>The source quotes or references the target.</td><td><code>isCitedBy</code></td><td>The source is quoted or referenced by the target.</td><td><code>to</code></td></tr>
+      <tr><td><code>isSupportedBy</code></td><td>Meaning</td><td>The target gives evidence or argument in favour of the source, which is typically a claim. The target need not be independent of it.</td><td><code>supports</code></td><td>The source gives evidence or argument in favour of the target. The source need not be independent of it.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isCorroboratedBy</code></td><td>Meaning</td><td>The target independently confirms the source: a separate account, dataset or investigation reaching the same result.</td><td><code>corroborates</code></td><td>The source independently confirms the target: a separate account, dataset or investigation reaching the same result.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isConfirmedBy</code></td><td>Meaning</td><td>The target settles the source as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td><code>confirms</code></td><td>The source settles the target as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td>Snapshot only</td></tr>
+      <tr><td><code>contradicts</code></td><td>Meaning</td><td>The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td><td>Snapshot only</td></tr>
+      <tr><td><code>isRefutedBy</code></td><td>Meaning</td><td>The target shows the source to be false, with evidence.</td><td><code>refutes</code></td><td>The source shows the target to be false, with evidence.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isQualifiedBy</code></td><td>Meaning</td><td>The target limits, conditions or distinguishes the source: it holds, but not as broadly or as simply as stated.</td><td><code>qualifies</code></td><td>The source limits, conditions or distinguishes the target: it holds, but not as broadly or as simply as stated.</td><td>Snapshot only</td></tr>
+      <tr><td><code>extends</code></td><td>Meaning</td><td>The source builds on the target, taking its idea, method or finding further.</td><td><code>isExtendedBy</code></td><td>The source&#x27;s idea, method or finding is taken further by the target.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isMemberOf</code></td><td>Mechanics</td><td>The source belongs to the collection, series, set or group the target describes.</td><td><code>hasMember</code></td><td>The source is a collection, series, set or group that includes the target.</td><td><code>to</code></td></tr>
+      <tr><td><code>reactsTo</code></td><td>Mechanics</td><td>The source plays, shows or quotes the target and responds to it. It does not say whether the source agrees.</td><td><code>hasReactionFrom</code></td><td>The source is played, shown or quoted by the target, which responds to it. It does not say whether the target agrees.</td><td>Snapshot only</td></tr>
+      <tr><td><code>repliesTo</code></td><td>Mechanics</td><td>The source answers the target: it speaks to the target&#x27;s maker, or answers what the target asked or said about the source&#x27;s maker.</td><td><code>hasReplyFrom</code></td><td>The source is answered by the target, which speaks to the source&#x27;s maker or answers what the source asked or said about the target&#x27;s maker.</td><td>Snapshot only</td></tr>
+      <tr><td><code>clipsFrom</code></td><td>Mechanics</td><td>The source contains a piece of the target itself: footage, sound, an image or text copied from it, whole or cut.</td><td><code>isClippedBy</code></td><td>A piece of the source itself, whole or cut, appears in the target.</td><td>Snapshot only</td></tr>
     </tbody>
   </table>
   </div>
@@ -150,7 +157,7 @@
     "exact": "The quoted content",
     "prefix": "text before",
     "suffix": "text after"
-  } | <a href="#regions">region selector</a>,
+  } | <a href="#time">time selector</a> | <a href="#regions">region selector</a>,
   "metadata": {
     "title": "Optional title",
     "author": "Author or creator",
@@ -163,7 +170,7 @@
     <li><code>@type</code> defines content type</li>
     <li><code>@id</code> is the unique URL or blockchain reference</li>
     <li><code>blockchain</code> identifies the chain the content resides on</li>
-    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>) or a <a href="#regions">region</a></li>
+    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>), a <a href="#time">stretch of time</a> in a video or recording, or a <a href="#regions">region</a></li>
     <li><code>metadata</code> provides optional contextual descriptors</li>
   </ul>
 
@@ -175,6 +182,29 @@
   "suffix": "After text"
 }</code></pre>
   <p>Supports precise text selection and resilience to minor text changes.</p>
+
+  <h2 id="time">Time Selector (video and audio)</h2>
+  <p>A bridge can point at a moment in a video or a recording instead of all of it. The selector is the <a href="https://www.w3.org/TR/annotation-model/#fragment-selector" target="_blank" rel="noopener noreferrer">W3C Web Annotation <code>FragmentSelector</code></a> with a <a href="https://www.w3.org/TR/media-frags/#naming-time" target="_blank" rel="noopener noreferrer">media fragment</a> time, the form other annotation tools already use.</p>
+  <pre><code>"from": {
+  "@type": "Video",
+  "@id": "https://www.youtube.com/watch?v=[videoId]",
+  "content": {
+    "@type": "FragmentSelector",
+    "conformsTo": "http://www.w3.org/TR/media-frags/",
+    "value": "t=754,790",
+    "refinedBy": {
+      "@type": "TextQuoteSelector",
+      "exact": "the words said in that stretch"
+    }
+  }
+}</code></pre>
+  <ul>
+    <li><code>@id</code>: the video's own address, with no time in it, so every bridge to the video names the same page.</li>
+    <li><code>conformsTo</code>: always <code>http://www.w3.org/TR/media-frags/</code>. It tells a time selector apart from a <a href="#regions">region</a>, which has a <code>regionKey</code>.</li>
+    <li><code>value</code>: <code>t=start,end</code> in seconds from the beginning. Give both. <code>t=start</code> alone runs to the end of the recording. Leave <code>content</code> out for the whole video.</li>
+    <li><code>refinedBy</code> (optional): the words said there, from the captions or by ear. They let a verifier check the moment, and find it again if the video is trimmed.</li>
+  </ul>
+  <p>The end's identity is the video plus <code>start</code> and <code>end</code>. The words do not change it, because two people write down the same speech differently. Two bridges to overlapping stretches are different bridges; a reader that wants "everything about this moment" compares the ranges.</p>
 
   <h2 id="regions">Region Selector (changing content)</h2>
   <p>A quote anchors a bridge to words that should not change. A <strong>region</strong> anchors it to the part of a page that holds content which does change: a price, a score, a live feed, a status line, a section of a collaborative pad. The region is the element that wraps that content, and the bridge points at the element, not at what it says.</p>
@@ -231,7 +261,7 @@
   <ul>
     <li><strong>Content type</strong> <code>application/ld+json</code> (or <code>application/json</code>); a <code>charset=utf-8</code> parameter is allowed. Content encodings <code>gzip</code> and <code>deflate</code> are read.</li>
     <li><strong>Body</strong>: UTF-8 JSON, one <code>OrdinalBridge</code> object, or several in a <code>@graph</code> array (a batch). The body cannot contain its own inscription id, so <code>@id</code> and <code>inscriptionId</code> are left out of it; if present, they must name this inscription.</li>
-    <li><strong>What must match.</strong> An inscription is a given bridge when one entry makes the same claim: the same two ends (each end's <code>@id</code> and its <code>content</code> selector: <code>TextQuoteSelector</code> <code>exact</code>, <code>prefix</code>, <code>suffix</code>, or <code>ImageObject</code> <code>url</code>, or none for a whole page) and the same relationship once resolved to its canonical form (an inverse name turns the ends around; a symmetric relationship reads the same either way). The explanation is not part of the claim.</li>
+    <li><strong>What must match.</strong> An inscription is a given bridge when one entry makes the same claim: the same two ends (each end's <code>@id</code> and its <code>content</code> selector: <code>TextQuoteSelector</code> <code>exact</code>, <code>prefix</code>, <code>suffix</code>, or <code>ImageObject</code> <code>url</code>, or a <a href="#time">time selector's</a> <code>value</code>, or none for a whole page) and the same relationship once resolved to its canonical form (an inverse name turns the ends around; a symmetric relationship reads the same either way). The explanation is not part of the claim.</li>
   </ul>
   <p>A registry that carries <code>inscriptionId</code> distinguishes an <strong>asserted</strong> inscription (someone authorised says the bridge is inscribed as X) from a <strong>proven</strong> one (the registry read the inscription from chain data, checked it against the transaction and the output it spends, and found it makes the bridge's claim, with enough confirmations). Only a proven inscription should be published as the bridge's <code>@id</code>. When several bridges answer a lookup, proven-inscribed bridges can be listed first, then asserted ones, then the rest, without hiding any.</p>
 
@@ -260,7 +290,7 @@
 }</code></pre>
 
   <h3>Anchor proof (<code>from</code>, <code>to</code>)</h3>
-  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge. For a <a href="#regions">region</a> end, <code>contentSha256</code> (the region's text, hashed the same way) takes the place of <code>exactSha256</code>.</p>
+  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge. For a <a href="#regions">region</a> end, <code>contentSha256</code> (the region's text, hashed the same way) takes the place of <code>exactSha256</code>. For a <a href="#time">time</a> end, <code>exactSha256</code> covers the words in <code>refinedBy</code>.</p>
   <ul>
     <li><code>exactSha256</code> (string): SHA-256 of the anchor's <code>exact</code> text with runs of whitespace collapsed to one space.</li>
     <li><code>retrievedAt</code> (ISO 8601 date-time): When the maker read the page.</li>
@@ -286,6 +316,9 @@
       <tr><td><code>isQualifiedBy</code></td><td><code>claim</code>: The claim in the source (from), with its stated scope.<br><code>limit</code>: The limit, condition or exception the target (to) adds.<br><code>survives</code>: The narrower claim that both passages allow.</td><td>limit is in the to passage<br>the claim as stated is broader than the limit allows<br>something survives; if nothing does, the relationship is isRefutedBy or contradicts</td></tr>
       <tr><td><code>extends</code></td><td><code>builtOn</code>: The idea, method or finding in the target (to).<br><code>addition</code>: What the source (from) adds to it.<br><code>timing</code>: The two dates, showing the source is later.</td><td>the from passage takes the to passage&#x27;s idea, method or finding as its starting point<br>it adds something beyond it<br>from is dated after to</td></tr>
       <tr><td><code>isMemberOf</code></td><td><code>member</code>: The item in the source (from).<br><code>collection</code>: The collection, series, set or group the target (to) describes.<br><code>criterion</code>: The membership rule, if stated, and why the item meets it.</td><td>the to passage describes a collection<br>the from item meets its rule or is listed in it</td></tr>
+      <tr><td><code>reactsTo</code></td><td><code>presented</code>: The part of the target (to) that the source (from) plays, shows or quotes, and how it does so.<br><code>response</code>: What the source says or does about it, in its own voice.<br><code>timing</code>: The two dates, showing the source is not earlier than the target (a live reaction can be the same day).</td><td>the to passage, or its page, is what the from passage plays, shows or quotes<br>the from passage responds to it; showing it without a response is clipsFrom, and only pointing at it is cites<br>from is not dated before to</td></tr>
+      <tr><td><code>repliesTo</code></td><td><code>prompt</code>: What in the target (to) is being answered: a question, a claim about the source&#x27;s maker, or a statement put to them.<br><code>answer</code>: What the source (from) says back.<br><code>addressed</code>: What shows it is an answer: it names or speaks to the target&#x27;s maker, or is posted in reply to the target.<br><code>timing</code>: The two dates, showing the source is not earlier than the target (a live reaction can be the same day).</td><td>prompt is in the to passage<br>answer is in the from passage and answers that prompt<br>addressed is shown in the from passage or on its page; a response made for other people is reactsTo<br>from is not dated before to</td></tr>
+      <tr><td><code>clipsFrom</code></td><td><code>copied</code>: What the source (from) copies, and where it sits in the target (to).<br><code>changes</code>: What was cut, joined, reordered or altered between the two, or &#x27;none&#x27;.</td><td>the copied words, sound or image are in both passages<br>changes is complete: anything missing from the from passage within the stretch it copies is named</td></tr>
     </tbody>
   </table>
   </div>
@@ -354,6 +387,7 @@
 
   <h2 id="changelog">Changelog</h2>
   <ul>
+    <li><strong>2.4.0</strong> (2026-12-24): adds the <a href="#time">time selector</a> (<code>FragmentSelector</code> with <code>conformsTo</code> media fragments, and <code>refinedBy</code> for the words said) for video and audio ends; adds <code>reactsTo</code>, <code>repliesTo</code> and <code>clipsFrom</code> with their inverses; and gives every relationship a <a href="#families">family</a>, <code>meaning</code> or <code>mechanics</code>. Existing bridges are unchanged. Backward compatible.</li>
     <li><strong>2.3.1</strong> (2026-12-22): corrects which end of a <a href="#crosswalk">crosswalk</a> is broader. "<code>from</code> <code>broadMatch</code> <code>to</code>" means <code>to</code> is broader, and <code>narrowMatch</code> means <code>to</code> is narrower, as in SKOS. The text said the opposite while the terms mapped to the SKOS properties. A crosswalk written to the earlier text needs <code>broadMatch</code> and <code>narrowMatch</code> swapped.</li>
     <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
