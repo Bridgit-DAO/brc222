@@ -3,366 +3,419 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BRC-222 JSON-LD Schema | brc222.org</title>
-  <meta name="description" content="BRC-222 JSON-LD schema for OrdinalBridge: typed, verifiable relationships between web content and Bitcoin ordinals.">
+  <title>BRC-222 | A link says go there. A bridge says why.</title>
+  <meta name="description" content="BRC-222 is an open format for bridges: two exact passages anywhere on the web, joined by a named relationship that anyone can make, check and read from either end.">
   <link rel="canonical" href="https://brc222.org/">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="alternate" type="application/ld+json" href="/schema.json">
-  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:site_name" content="brc222.org">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://brc222.org/">
+  <meta property="og:title" content="A link says go there. A bridge says why.">
+  <meta property="og:description" content="Two exact passages anywhere on the web, joined by a named relationship. Try naming one.">
+  <meta property="og:image" content="https://brc222.org/og-home.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home.css">
+  <script>
+    // The spec was this page until December 2026. An old link into it (/#proof, /#time) opens the same place on /spec/.
+    document.addEventListener("DOMContentLoaded", function () {
+      var id = location.hash.slice(1);
+      if (id && !document.getElementById(id)) location.replace("/spec/" + location.hash);
+    });
+  </script>
+  <script src="/relationships.js" defer></script>
+  <script src="/home.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/">brc222</a>
-    <nav aria-label="Primary">
-      <a href="/">Schema</a>
-      <a href="/schema.json">JSON</a>
-      <a href="https://bridgit.io">Bridgit</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="BRC-222 home">
+      <svg viewBox="0 0 38 22" aria-hidden="true"><path d="M1 8h36M3 21Q19 -5 35 21M11 8v4M19 8v0M27 8v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      BRC-222
+    </a>
+    <nav class="main" aria-label="Primary">
+      <a href="https://brc222.org/bridges">Explore bridges</a>
+      <a href="https://brc222.org/styles">Styles</a>
+      <a href="https://desirableproperties.org/pads/learn/bridges">Learn</a>
+      <a href="/spec/">Spec</a>
+      <a class="cta" href="https://canopi.live">Make a bridge</a>
     </nav>
-  </header>
-
-  <main id="main">
-<style>
-  .brc-schema {
-    font-family: 'Segoe UI', sans-serif;
-    background: #fdfdfd;
-    color: #333;
-    max-width: 900px;
-    margin: 2em auto;
-    padding: 2em;
-    font-size: 16px;
-    line-height: 1.6;
-    border-radius: 12px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.05);
-  }
-  .brc-schema h1, .brc-schema h2, .brc-schema h3 {
-    color: #1a1a1a;
-    margin-top: 1.5em;
-  }
-  .brc-schema pre {
-    background: #f4f4f4;
-    padding: 1em;
-    border-radius: 6px;
-    overflow-x: auto;
-  }
-  .brc-schema code {
-    background: #eef;
-    padding: 2px 5px;
-    border-radius: 4px;
-  }
-  .brc-schema ul, .brc-schema li {
-    margin-left: 1.2em;
-  }
-  .brc-schema a {
-    color: #065dd8;
-  }
-  .brc-schema .table-wrap {
-    overflow-x: auto;
-  }
-  .brc-schema table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 1em 0;
-  }
-  .brc-schema th, .brc-schema td {
-    text-align: left;
-    vertical-align: top;
-    padding: 0.5em 0.75em;
-    border-bottom: 1px solid #e3e3e3;
-  }
-  .brc-schema th {
-    background: #f4f4f4;
-  }
-  .brc-schema .note {
-    font-size: 0.9em;
-    color: #555;
-  }
-</style>
-
-<div class="brc-schema">
-  <h1>BRC-222 JSON-LD Schema</h1>
-  <p><strong>Schema URL:</strong> <code>https://brc222.org/schema</code></p>
-  <p>This document defines the JSON-LD schema for BRC-222 bridges, a decentralized format for linking digital content across platforms and blockchains with semantic relationships.</p>
-  <p>BRC-222 defines two kinds of bridge:</p>
-  <ul>
-    <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
-    <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
-  </ul>
-  <p class="note">Version 2.3.0 (2026-12-05). A bridge end can now be a <a href="#regions">region</a> of a page whose content changes, such as a price, a feed or a section of a pad. See the <a href="#changelog">changelog</a>.</p>
-
-  <h2>@context</h2>
-  <pre><code>"@context": "https://brc222.org/schema"</code></pre>
-  <p>Defines the schema namespace for BRC-222 compliant objects. Machine-readable context: <a href="/schema.json">/schema.json</a>.</p>
-
-  <h2>Root Object</h2>
-  <pre><code>{
-  "@type": "OrdinalBridge",
-  "@id": "bitcoin:inscription:[inscriptionId]",
-  "from": { ... },
-  "to": { ... },
-  "relationship": "cites",
-  "explanation": "...",
-  "proof": { ... },
-  "validation": [ ... ]
-}</code></pre>
-
-  <h3>Fields:</h3>
-  <ul>
-    <li><code>@type</code> (string): Fixed value "OrdinalBridge"</li>
-    <li><code>@id</code> (string): Unique identifier. For an inscribed bridge this is the inscription (e.g., <code>bitcoin:inscription:abc123</code>), assigned at the time of inscription. Inscription is optional; a bridge that is not inscribed uses any stable IRI, such as its registry URL.</li>
-    <li><code>from</code> (object): Describes the source artifact</li>
-    <li><code>to</code> (object): Describes the target artifact</li>
-    <li><code>relationship</code> (string): Semantic link type, one of the names in the <a href="#relationships">relationship table</a>, either form of a pair. Expands to an IRI, using <a href="http://purl.org/spar/cito/" target="_blank" rel="noopener noreferrer">CiTO</a> where its meaning matches.</li>
-    <li><code>explanation</code> (string): Human-readable explanation</li>
-    <li><code>proof</code> (object, optional): The bridge maker's <a href="#proof">proof of relationship</a>: why the relationship holds, in a form a verifier can check.</li>
-    <li><code>validation</code> (array): List of third-party attestations</li>
-  </ul>
-
-  <h2 id="relationships">Relationship Types</h2>
-  <p>Every relationship comes as an <strong>inverse pair</strong>, or is <strong>symmetric</strong> (its own inverse, because it reads the same from either end). "A <code>isSupportedBy</code> B" and "B <code>supports</code> A" are the same bridge, written from opposite ends, so a bridge can be constructed from either end. There is no direction field. A bridge is stored and published in its <strong>canonical form</strong>, the first column, with the claim (or the thing being described) as <code>from</code>; an input in the inverse form is turned around. Each page then shows the bridge in its own voice: "supported by B" on the claim, "supports A" on the evidence.</p>
-  <p>Every relationship can be judged from the two anchored passages and their dates alone; that is what verifiers attest to. The relationships escalate: <code>supports</code> gives evidence for, <code>corroborates</code> adds that the evidence is independent; <code>contradicts</code> says two passages conflict without saying who is right, <code>refutes</code> says one is false, with evidence.</p>
-  <!-- vocabulary:table:start -->
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Canonical</th><th>Meaning</th><th>Inverse</th><th>Meaning of the inverse</th><th>Live end</th></tr></thead>
-    <tbody>
-      <tr><td><code>cites</code></td><td>The source quotes or references the target.</td><td><code>isCitedBy</code></td><td>The source is quoted or referenced by the target.</td><td><code>to</code></td></tr>
-      <tr><td><code>isSupportedBy</code></td><td>The target gives evidence or argument in favour of the source, which is typically a claim. The target need not be independent of it.</td><td><code>supports</code></td><td>The source gives evidence or argument in favour of the target. The source need not be independent of it.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isCorroboratedBy</code></td><td>The target independently confirms the source: a separate account, dataset or investigation reaching the same result.</td><td><code>corroborates</code></td><td>The source independently confirms the target: a separate account, dataset or investigation reaching the same result.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isConfirmedBy</code></td><td>The target settles the source as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td><code>confirms</code></td><td>The source settles the target as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td>Snapshot only</td></tr>
-      <tr><td><code>contradicts</code></td><td>The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td><td>Snapshot only</td></tr>
-      <tr><td><code>isRefutedBy</code></td><td>The target shows the source to be false, with evidence.</td><td><code>refutes</code></td><td>The source shows the target to be false, with evidence.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isQualifiedBy</code></td><td>The target limits, conditions or distinguishes the source: it holds, but not as broadly or as simply as stated.</td><td><code>qualifies</code></td><td>The source limits, conditions or distinguishes the target: it holds, but not as broadly or as simply as stated.</td><td>Snapshot only</td></tr>
-      <tr><td><code>extends</code></td><td>The source builds on the target, taking its idea, method or finding further.</td><td><code>isExtendedBy</code></td><td>The source&#x27;s idea, method or finding is taken further by the target.</td><td>Snapshot only</td></tr>
-      <tr><td><code>isMemberOf</code></td><td>The source belongs to the collection, series, set or group the target describes.</td><td><code>hasMember</code></td><td>The source is a collection, series, set or group that includes the target.</td><td><code>to</code></td></tr>
-    </tbody>
-  </table>
   </div>
-  <!-- vocabulary:table:end -->
+</header>
 
-  <h2>from / to Object Structure</h2>
-  <pre><code>{
-  "@type": "WebPage" | "Video" | "Image" | "Audio" | "DigitalArtifact" | "Inscription" | "Sat" | "Claim",
-  "@id": "https://example.com" | "bitcoin:inscription:xyz",
-  "blockchain": "bitcoin" | "ethereum" | "polygon" | "dogecoin",
-  "content": {
-    "@type": "TextQuoteSelector",
-    "exact": "The quoted content",
-    "prefix": "text before",
-    "suffix": "text after"
-  } | <a href="#regions">region selector</a>,
-  "metadata": {
-    "title": "Optional title",
-    "author": "Author or creator",
-    "datePublished": "ISO 8601 date"
-  }
-}</code></pre>
-
-  <h3>Notes:</h3>
-  <ul>
-    <li><code>@type</code> defines content type</li>
-    <li><code>@id</code> is the unique URL or blockchain reference</li>
-    <li><code>blockchain</code> identifies the chain the content resides on</li>
-    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>) or a <a href="#regions">region</a></li>
-    <li><code>metadata</code> provides optional contextual descriptors</li>
-  </ul>
-
-  <h2>TextQuoteSelector</h2>
-  <pre><code>{
-  "@type": "TextQuoteSelector",
-  "exact": "Selected text",
-  "prefix": "Before text",
-  "suffix": "After text"
-}</code></pre>
-  <p>Supports precise text selection and resilience to minor text changes.</p>
-
-  <h2 id="regions">Region Selector (changing content)</h2>
-  <p>A quote anchors a bridge to words that should not change. A <strong>region</strong> anchors it to the part of a page that holds content which does change: a price, a score, a live feed, a status line, a section of a collaborative pad. The region is the element that wraps that content, and the bridge points at the element, not at what it says.</p>
-  <pre><code>"content": {
-  "@type": "CssSelector",
-  "value": "[data-anchor='btc-price']",
-  "regionKey": "anchor:btc-price",
-  "label": "Bitcoin price",
-  "regionKind": "value",
-  "scope": "snapshot",
-  "reading": {
-    "at": "2026-12-04T14:00:00Z",
-    "contentSha256": "5be1c0d2...",
-    "text": "$97,412"
-  },
-  "alternatives": [
-    { "@type": "XPathSelector", "value": "/html/body/main/section[2]/data" }
-  ]
-}</code></pre>
-  <h3>Fields:</h3>
-  <ul>
-    <li><code>@type</code>: <code>CssSelector</code>, <code>XPathSelector</code> or <code>FragmentSelector</code> (for <code>#id</code>), as in the <a href="https://www.w3.org/TR/annotation-model/#selectors" target="_blank" rel="noopener noreferrer">W3C Web Annotation model</a>. <code>value</code> finds the element.</li>
-    <li><code>regionKey</code> (string): What the region is, and so the end's identity. Use the strongest key the page offers:
-      <ul>
-        <li><code>anchor:&lt;name&gt;</code>: the page marks the element with <code>data-anchor="&lt;name&gt;"</code>. This is the publisher's promise that the name keeps meaning that region.</li>
-        <li><code>id:&lt;id&gt;</code>: a hand-written <code>id</code>. Never use an id or class a framework generates.</li>
-        <li><code>heading:&lt;text&gt;</code>: a section named by its heading: the heading and everything after it up to the next heading of the same or a higher level. This suits pads and wikis, where the text changes but the heading stays.</li>
-        <li><code>label:&lt;role&gt;:&lt;name&gt;</code>: an ARIA role and accessible name, such as <code>label:status:Bitcoin price</code>.</li>
-      </ul>
-    </li>
-    <li><code>label</code> (string, optional): The region's human name.</li>
-    <li><code>regionKind</code> (string, optional): What kind of change to expect: <code>value</code>, <code>feed</code>, <code>status</code> or <code>section</code>.</li>
-    <li><code>scope</code>: <code>snapshot</code> (the default) or <code>live</code>. See below.</li>
-    <li><code>reading</code> (object): The region as the maker saw it: <code>at</code> (ISO 8601 date-time), <code>contentSha256</code> (SHA-256 of the region's text with runs of whitespace collapsed to one space) and, optionally, <code>text</code>. Required for a snapshot; optional for a live end.</li>
-    <li><code>alternatives</code> (list, optional): Other selectors for the same element, tried in order when <code>value</code> no longer matches. They never change identity.</li>
-  </ul>
-  <h3>Snapshot and live</h3>
-  <p>A <code>snapshot</code> end means the region as it read at <code>reading.at</code>. Its identity is the page, <code>regionKey</code> and <code>contentSha256</code>, so a bridge to Friday's price is not the same bridge as one to Saturday's. A <code>live</code> end means whatever the region shows, now and later. Its identity is the page and <code>regionKey</code> only, so the bridge holds while the content changes.</p>
-  <p>Most relationships judge what the content says, and that judgement goes stale when the content changes, so their region ends are snapshots. An end may be live only where the relationship's <code>liveEnds</code> in the <a href="/vocabulary.json">vocabulary</a> names it (the Live end column in <a href="#relationships">Relationship Types</a>).</p>
-  <p><strong>Example.</strong> A news article says "Bitcoin crossed $97,000 on Friday", and a market page wraps its price in <code>&lt;data data-anchor="btc-price"&gt;</code>. "The sentence <code>cites</code> the price" is a live bridge: when the price reads $91,000 a week later, the price box is still where the number came from. "The sentence <code>isConfirmedBy</code> the price" must be a snapshot of the $97,412 reading on Friday; as a live bridge it would look false a week later.</p>
-  <p>The same holds for a vote count. Gov Hub pads mark a ballot's counts as <code>data-anchor="govhub:&lt;layer&gt;/&lt;pad&gt;#&lt;section&gt;/results"</code>: a post that <code>cites</code> the count can follow it live while voting is open, and a report that <code>isConfirmedBy</code> the final tally points at a snapshot of it.</p>
-
-  <h2>Validation Entry</h2>
-  <pre><code>{
-  "@type": "ValidationEntry",
-  "validator": "https://organization.org/profile.json",
-  "timestamp": "2025-05-25T12:34:56Z",
-  "signature": "..."
-}</code></pre>
-  <p>Signed attestations from verifiers. Verification covers two things: that each end (each context anchor) points to the content it claims, and that the relationship holds. Each entry records who verified the bridge and when. Entries are optional; a bridge with none is unverified.</p>
-
-  <h2 id="proof">Proof of Relationship</h2>
-  <p>A bridge is a claim that one passage relates to another. Its maker can attach a <code>proof</code> that shows why. Finding the right relationship between two passages is hard; checking a written argument against two quotes is quick. The proof turns verification from the first job into the second. It is optional, and a bridge without one is still valid.</p>
-  <pre><code>"proof": {
-  "@type": "RelationshipProof",
-  "from": {
-    "exactSha256": "3693c8d8...",
-    "retrievedAt": "2026-12-02T08:29:21Z",
-    "snapshot": "https://web.archive.org/web/20261202082921/https://example.org/news",
-    "datePublished": "2026-03-03"
-  },
-  "to": { "exactSha256": "f28be854...", "retrievedAt": "2026-12-02T08:29:21Z", "datePublished": "2026-02-01" },
-  "argument": {
-    "@type": "RelationshipArgument",
-    "relationship": "isConfirmedBy",
-    "subject": "Riverton tap water lead levels in 2025",
-    "claim": "More than a quarter of homes tested in 2025 exceeded 15 ppb",
-    "record": "The utility's 2025 compliance report: 31 of 112 sites (27.7%) above 15 ppb",
-    "decisiveBy": "primaryRecord",
-    "coverage": "Same water system, same threshold, same year; it is the record the claim reports on"
-  },
-  "prover": "https://example.org/agents/123/profile.json",
-  "signature": { "scheme": "bip322", "address": "bc1p...", "value": "..." }
-}</code></pre>
-
-  <h3>Anchor proof (<code>from</code>, <code>to</code>)</h3>
-  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge. For a <a href="#regions">region</a> end, <code>contentSha256</code> (the region's text, hashed the same way) takes the place of <code>exactSha256</code>.</p>
-  <ul>
-    <li><code>exactSha256</code> (string): SHA-256 of the anchor's <code>exact</code> text with runs of whitespace collapsed to one space.</li>
-    <li><code>retrievedAt</code> (ISO 8601 date-time): When the maker read the page.</li>
-    <li><code>snapshot</code> (IRI, optional): A timestamped copy of the page as it was read. Use the <a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Wayback Machine</a> first; when it refuses, the Overweb's snapshot service. This is what shows the passage existed even after the page changes.</li>
-    <li><code>pageSha256</code> (string, optional): SHA-256 of the bytes the maker retrieved. Useful only if the maker keeps that copy.</li>
-    <li><code>datePublished</code> (ISO 8601 date, optional): The passage's date as the maker read it.</li>
-  </ul>
-
-  <h3>Relationship argument (<code>argument</code>)</h3>
-  <p>Each relationship has a template: a short list of fields, each one sentence, every one answerable from the two anchored passages and their dates alone. That is the same test a relationship must pass to be in the vocabulary. Fields are named by role (the claim, the evidence, the member) rather than by end, so the argument reads the same whichever end the maker started from. <code>relationship</code> repeats the bridge's canonical relationship. The templates are part of the <a href="/vocabulary.json">vocabulary</a> (<code>proofTemplate</code> on each entry).</p>
-  <!-- vocabulary:proof-table:start -->
-  <p>Every argument also states <code>subject</code>.</p>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Relationship</th><th>Argument fields</th><th>What a verifier checks</th></tr></thead>
-    <tbody>
-      <tr><td><code>cites</code></td><td><code>citingWords</code>: The words in the source (from) that quote, name or link to the target.<br><code>citedContent</code>: What in the target (to) those words point at.</td><td>citingWords appear in the from passage<br>they identify the to passage or its page, not just its topic</td></tr>
-      <tr><td><code>isSupportedBy</code></td><td><code>claim</code>: The claim in the source (from), restated in one sentence.<br><code>evidence</code>: The evidence or argument in the target (to).<br><code>bearing</code>: Why that evidence makes the claim more likely.</td><td>claim is what the from passage asserts, with its conditions<br>evidence is in the to passage<br>the evidence bears on the same subject and scope as the claim</td></tr>
-      <tr><td><code>isCorroboratedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>result</code>: The matching result in the target (to), with its scope.<br><code>independence</code>: What shows the target is independent: a different author, dataset or investigation, as shown in the passage or on its page.</td><td>result matches claim in subject, scope and period<br>independence is shown, not assumed; syndicated or same-source copies fail</td></tr>
-      <tr><td><code>isConfirmedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>record</code>: The decisive evidence in the target (to).<br><code>decisiveBy</code>: One of: primaryRecord, replication, decisiveCheck.<br><code>coverage</code>: Why the record covers the same subject, scope and period as the claim.</td><td>the to passage is the primary record, a replication or a decisive check, as stated in decisiveBy<br>it covers the claim&#x27;s scope and period, so no reasonable doubt remains</td></tr>
-      <tr><td><code>contradicts</code></td><td><code>assertionFrom</code>: What the from passage asserts about the subject.<br><code>assertionTo</code>: What the to passage asserts about the subject.<br><code>conflict</code>: Why both cannot be true at once, given their scopes and dates.</td><td>each assertion is in its passage<br>the scopes and periods overlap, so the conflict is real and not a difference of scope</td></tr>
-      <tr><td><code>isRefutedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>evidence</code>: The evidence in the target (to) against it.<br><code>falsifies</code>: Why that evidence makes the claim false, not just doubtful.<br><code>timing</code>: The dates that matter: the period the claim is about, and that the evidence covers it.</td><td>the evidence is in the to passage, not just an opposing assertion<br>it shows the claim false within the claim&#x27;s own scope<br>the evidence covers the period the claim is about</td></tr>
-      <tr><td><code>isQualifiedBy</code></td><td><code>claim</code>: The claim in the source (from), with its stated scope.<br><code>limit</code>: The limit, condition or exception the target (to) adds.<br><code>survives</code>: The narrower claim that both passages allow.</td><td>limit is in the to passage<br>the claim as stated is broader than the limit allows<br>something survives; if nothing does, the relationship is isRefutedBy or contradicts</td></tr>
-      <tr><td><code>extends</code></td><td><code>builtOn</code>: The idea, method or finding in the target (to).<br><code>addition</code>: What the source (from) adds to it.<br><code>timing</code>: The two dates, showing the source is later.</td><td>the from passage takes the to passage&#x27;s idea, method or finding as its starting point<br>it adds something beyond it<br>from is dated after to</td></tr>
-      <tr><td><code>isMemberOf</code></td><td><code>member</code>: The item in the source (from).<br><code>collection</code>: The collection, series, set or group the target (to) describes.<br><code>criterion</code>: The membership rule, if stated, and why the item meets it.</td><td>the to passage describes a collection<br>the from item meets its rule or is listed in it</td></tr>
-    </tbody>
-  </table>
+<main id="main">
+<div class="hero" id="top">
+  <div class="wrap">
+    <h1>A link says go there.<br>A bridge says why.</h1>
+    <p class="lede">A bridge joins two exact passages anywhere on the web and names how they relate: this confirms that, this replies to that, this limits that. Anyone can make one. Anyone can check it. It reads from either end.</p>
+    <p class="herolinks"><a class="go" href="#bench">Try building one</a> <a href="https://desirableproperties.org/pads/learn/bridges">Take the one-hour learning pad</a></p>
+    <p class="devline"><span>Building with it?</span> <a href="/spec/">the spec</a> <a href="/vocabulary.json">vocabulary.json</a> <a href="https://github.com/Bridgit-DAO/brc222">GitHub</a></p>
   </div>
-  <!-- vocabulary:proof-table:end -->
+  <svg class="scene" viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Two web pages stand like cliffs. A bridge carries a sign reading confirmed by, from the highlighted words on one page to the highlighted words on the other.">
+    <path fill="#1738b4" d="M0 214Q220 150 430 196T830 176T1200 206V330H0Z"/>
+    <path fill="#122d94" d="M0 268Q300 236 600 262T1200 256V330H0Z"/>
+    <g stroke="#4f70ea" stroke-width="3" stroke-linecap="round"><path d="M430 292H520M600 306H720M700 284H760M470 312H510"/></g>
+    <g>
+      <path fill="#0d1f6b" d="M96 78H372V330H96Z"/><path fill="#fff" d="M84 66H360V330H84Z"/><path fill="#dfe5e9" d="M84 66H360V88H84Z"/>
+      <path fill="#0d1f6b" d="M852 78H1128V330H852Z"/><path fill="#fff" d="M840 66H1116V330H840Z"/><path fill="#dfe5e9" d="M840 66H1116V88H840Z"/>
+      <g fill="#b9c6cf"><circle cx="97" cy="77" r="4"/><circle cx="111" cy="77" r="4"/><circle cx="853" cy="77" r="4"/><circle cx="867" cy="77" r="4"/>
+      <path d="M108 108H300V116H108ZM108 128H330V136H108ZM108 204H322V212H108ZM108 224H280V232H108ZM108 244H330V252H108ZM108 264H250V272H108ZM864 108H1080V116H864ZM864 128H1040V136H864ZM864 204H1092V212H864ZM864 224H1060V232H864ZM864 244H1092V252H864ZM864 264H1000V272H864Z"/></g>
+      <path fill="#ffe45c" d="M108 152H360V188H108ZM840 152H1092V188H840Z"/>
+      <path fill="#10161d" d="M120 165H330V174H120ZM872 165H1070V174H872Z"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-linecap="round">
+      <path stroke-width="9" d="M360 170H840"/><path stroke-width="6" d="M362 268Q600 90 838 268"/>
+      <path stroke-width="3.5" d="M410 170V234M460 170V206M510 170V188M690 170V188M740 170V206M790 170V234"/>
+      <path stroke-width="2.5" d="M360 148H840M380 148V166M430 148V166M480 148V166M530 148V166M670 148V166M720 148V166M770 148V166M820 148V166"/>
+    </g>
+    <path fill="#10161d" d="M594 96H606V168H594Z"/>
+    <path fill="#ffe45c" d="M486 48H690L722 76L690 104H486Z"/>
+    <text x="594" y="87" text-anchor="middle" font-family="Schibsted Grotesk,Segoe UI,sans-serif" font-weight="700" font-size="31" fill="#10161d">confirmed by</text>
+  </svg>
+</div>
+<div class="wrap">
 
-  <h3>Signature (<code>prover</code>, <code>signature</code>)</h3>
-  <p><code>prover</code> is the IRI of the bridge maker's profile, as <code>validator</code> is for a validation entry. <code>signature</code> is a <a href="https://github.com/bitcoin/bips/blob/master/bip-0322.mediawiki" target="_blank" rel="noopener noreferrer">BIP-322</a> signature (<code>scheme</code>: <code>bip322</code>) by the maker's Bitcoin <code>address</code>. The signed message is the <a href="https://www.rfc-editor.org/rfc/rfc8785" target="_blank" rel="noopener noreferrer">RFC 8785</a> canonical JSON of the whole bridge with <code>@id</code>, <code>validation</code> and <code>proof.signature</code> removed, so the proof cannot be moved to another bridge or edited after signing.</p>
+  <div class="bench" id="bench" aria-labelledby="bench-h">
+    <div class="bench-top">
+      <h2 id="bench-h" style="font-size:1.3rem;letter-spacing:-.01em">Try it: name the relationship</h2>
+      <div class="picker" id="picker" role="group" aria-label="Choose a pair of passages">
+        <button type="button" aria-pressed="true" data-i="0">Jobs</button>
+        <button type="button" aria-pressed="false" data-i="1">Off switch</button>
+        <button type="button" aria-pressed="false" data-i="2">Energy</button>
+        <button type="button" aria-pressed="false" data-i="3">Control</button>
+        <button type="button" aria-pressed="false" data-i="4">Medicine</button>
+        <button type="button" aria-pressed="false" data-i="5">Einstein</button>
+      </div>
+    </div>
+    <p class="honest">Six real pairs, one question people are asking: should I be worried about AI? This page doesn't answer it. It shows how the pieces relate. They are examples, not entries in the registry.</p>
 
-  <h3>Verifying a proof</h3>
-  <ol>
-    <li>Check the signature against the maker's address.</li>
-    <li>Check each <code>exactSha256</code> against its anchor, and find each quote on the page or in the snapshot. For a region end, find the region by its selectors; for a snapshot, check its <code>contentSha256</code> against the region in the snapshot; for a live end, check the region still exists on the page.</li>
-    <li>Test each field of the argument against the two passages, using the template's checks. Each is a yes or no question.</li>
-    <li>If every check passes, add a validation entry. If one fails, record a dispute that names the field.</li>
-  </ol>
+    <div class="stage" id="stage">
+      <div class="rel-pill fam-meaning" id="pill">qualified by</div>
+      <div id="drawing" class="fam-meaning">
+        <svg viewBox="0 0 800 220" role="img" aria-label="An arch bridge between the two passages">
+          <path class="b-water" d="M100 204H700"/>
+          <path class="b-pier" d="M0 110H100V220H0Z"/><path class="b-pier" d="M700 110H800V220H700Z"/>
+          <path class="b-line" stroke-width="7" d="M100 110H700"/>
+          <path class="b-line" stroke-width="5" d="M100 200Q400 20 700 200"/>
+          <path class="b-line" stroke-width="3" d="M220 110V140M280 110V124M520 110V124M580 110V140M160 110V167M640 110V167"/>
+        </svg>
+      </div>
+      <div class="endlabels" id="endlabels"><span>estimate</span><span>authors' note</span></div>
+    </div>
+    <noscript><p class="small">With JavaScript on, you can try five more pairs and name each one yourself.</p></noscript>
 
-  <h2 id="crosswalk">Crosswalk Bridges</h2>
-  <p>A crosswalk bridge links a node in one knowledge graph to the matching node in another, for example a Wikidata item and the matching record in a library or scientific database. Crosswalks connect entities rather than passages, so their ends are <code>KnowledgeGraphNode</code> objects and their link is a <code>match</code> rather than a <code>relationship</code>.</p>
-  <pre><code>{
+    <div class="ends" id="ends">
+      <article class="end">
+        <div><span class="src">Carl Benedikt Frey and Maike Osborne</span> <span class="when">University of Oxford, 2013</span></div>
+        <blockquote><mark>According to our estimates, about 47 percent of total US employment is at risk.</mark></blockquote>
+        <p class="ctx">One of the most repeated numbers about AI and work.</p>
+        <a href="https://www.oxfordmartin.ox.ac.uk/downloads/academic/future-of-employment.pdf">Open the page: The Future of Employment</a>
+      </article>
+      <article class="end">
+        <div><span class="src">The same two authors</span> <span class="when">13 April 2018</span></div>
+        <blockquote><mark>Our study wasn’t even a prediction.</mark></blockquote>
+        <p class="ctx">Explaining what the number does and does not say.</p>
+        <a href="https://www.oxfordmartin.ox.ac.uk/blog/automation-and-the-future-of-work-understanding-the-numbers">Open the page: Understanding the numbers</a>
+      </article>
+    </div>
+
+    <div class="ask" id="ask" hidden>
+      <p id="ask-q">How does the first passage relate to the second?</p>
+      <div class="choices" id="choices"></div>
+    </div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+
+    <div id="named">
+      <p class="sentence" id="sentence">The 47 percent estimate <b class="fam-meaning">is qualified by</b> its authors' later note.</p>
+      <p class="claimnote" id="whyline">The estimate stands, but not as the forecast it is often taken for. It says which jobs technology could do, not how many will go or when.</p>
+      <div class="after" id="after" hidden>
+        <button type="button" class="btn solid" id="flip">Read it from the other end</button>
+        <button type="button" class="btn" id="reset">Start again as a plain link</button>
+      </div>
+      <p class="claimnote">Even with the right name, a bridge is a claim. It becomes trusted only when someone checks it.</p>
+      <details class="record">
+        <summary>See the record a developer would see</summary>
+        <pre id="record">{
   "@context": "https://brc222.org/schema",
-  "@type": "CrosswalkBridge",
-  "@id": "bitcoin:inscription:[inscriptionId]",
+  "@type": "OrdinalBridge",
   "from": {
-    "@type": "KnowledgeGraphNode",
-    "@id": "http://www.wikidata.org/entity/Q1035",
-    "graph": "https://www.wikidata.org/",
-    "identifier": "Q1035",
-    "label": "Charles Darwin"
+    "@type": "WebPage",
+    "@id": "https://www.oxfordmartin.ox.ac.uk/downloads/academic/future-of-employment.pdf",
+    "content": { "@type": "TextQuoteSelector",
+      "exact": "According to our estimates, about 47 percent of total US employment is at risk." }
   },
   "to": {
-    "@type": "KnowledgeGraphNode",
-    "@id": "http://id.loc.gov/authorities/names/n78095637",
-    "graph": "https://id.loc.gov/authorities/names/",
-    "identifier": "n78095637",
-    "label": "Darwin, Charles, 1809-1882"
+    "@type": "WebPage",
+    "@id": "https://www.oxfordmartin.ox.ac.uk/blog/automation-and-the-future-of-work-understanding-the-numbers",
+    "content": { "@type": "TextQuoteSelector",
+      "exact": "Our study wasn’t even a prediction." }
   },
-  "match": "exactMatch",
-  "explanation": "Both nodes describe the naturalist Charles Darwin (1809-1882).",
-  "validation": [ ... ]
-}</code></pre>
-
-  <h3>Fields:</h3>
-  <ul>
-    <li><code>@type</code> (string): Fixed value "CrosswalkBridge"</li>
-    <li><code>@id</code>, <code>explanation</code>, <code>validation</code>: As for <code>OrdinalBridge</code>.</li>
-    <li><code>from</code> / <code>to</code> (object): A <code>KnowledgeGraphNode</code> in each graph.</li>
-    <li><code>match</code> (string, required): How closely the two nodes correspond, read as "<code>from</code> <em>match</em> <code>to</code>". Values: <code>exactMatch</code>, <code>closeMatch</code>, <code>broadMatch</code> (<code>from</code> is broader than <code>to</code>), <code>narrowMatch</code> (<code>from</code> is narrower than <code>to</code>), <code>relatedMatch</code>. These map to the <a href="https://www.w3.org/TR/skos-reference/#mapping" target="_blank" rel="noopener noreferrer">SKOS mapping properties</a> of the same names, so a crosswalk can be read as a SKOS mapping. There is no default: the strength of the match is part of what verifiers attest to.</li>
-    <li>Crosswalk matches follow the same principle as relationship pairs: swap the ends and a <code>broadMatch</code> becomes a <code>narrowMatch</code>, while exact, close and related matches read the same either way.</li>
-  </ul>
-
-  <h3>KnowledgeGraphNode</h3>
-  <pre><code>{
-  "@type": "KnowledgeGraphNode",
-  "@id": "https://graph.example.org/entity/123",
-  "graph": "https://graph.example.org/",
-  "identifier": "123",
-  "label": "Human-readable name"
-}</code></pre>
-  <ul>
-    <li><code>@id</code> (string, required): The node's dereferenceable IRI in its own graph.</li>
-    <li><code>graph</code> (string, required): IRI identifying the knowledge graph, dataset or authority file the node belongs to.</li>
-    <li><code>identifier</code> (string, optional): The node's local identifier within that graph (e.g., a Wikidata Q-number).</li>
-    <li><code>label</code> (string, optional): A human-readable name, so the crosswalk can be checked without dereferencing either IRI.</li>
-  </ul>
-  <p>Verification of a crosswalk checks that each <code>@id</code> resolves to a node in the stated <code>graph</code> and that the <code>match</code> holds.</p>
-
-  <h2 id="changelog">Changelog</h2>
-  <ul>
-    <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
-    <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
-    <li><strong>2.1.0</strong> (2026-10-07): adds <code>isConfirmedBy</code> / <code>confirms</code> (the target settles the source as true: a primary record, a replication or a decisive check). Backward compatible.</li>
-    <li><strong>2.0.0</strong> (2026-10-07): relationships come in inverse pairs (<code>isSupportedBy</code> and <code>supports</code> are one bridge), or are symmetric (<code>contradicts</code>: contradiction is mutual, so it has no passive form); <code>direction</code> removed; <code>contextualizes</code> replaced by <code>qualifies</code> / <code>isQualifiedBy</code>; <code>corroborates</code> gains an inverse; <code>is-member-of</code> becomes <code>isMemberOf</code>; <code>relationship</code> expands to an IRI (CiTO where it matches); the vocabulary is published at <a href="/vocabulary.json">/vocabulary.json</a>. Breaking.</li>
-    <li><strong>1.3.0</strong> (2026-10-07): removed <code>amplifies</code>; whether one text gave another more reach cannot be judged from the passages themselves.</li>
-    <li><strong>1.2.0</strong> (2026-10-06): added <code>extends</code>.</li>
-    <li><strong>1.1.1</strong> (2026-10-06): crosswalk <code>match</code> required; crosswalks carry no <code>direction</code>.</li>
-    <li><strong>1.1.0</strong> (2026-10-05): added <code>corroborates</code>, <code>is-member-of</code> and crosswalk bridges.</li>
-  </ul>
-
-  <h2>Licensing</h2>
-  <p>Content and schema are open under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>.</p>
-
-  <h2>Maintainers</h2>
-  <p>Bridgit DAO / Overweb Team – <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
+  "relationship": "isQualifiedBy",
+  "explanation": "The estimate stands, but not as the forecast it is often taken for."
+}</pre>
+        <p class="small" style="margin-top:8px">Simplified. Stored once, read from either end. The <a href="/spec/">spec</a> has the full shape, including video moments, image regions, proof and signed checks.</p>
+      </details>
+    </div>
+  </div>
 </div>
-  </main>
 
-  <footer class="site-footer">
-    <p>&copy; Bridgit DAO. Contact: <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
-  </footer>
+<section id="arrows" aria-labelledby="arrows-h">
+  <div class="wrap grid2">
+    <div>
+      <div class="sec-head" style="margin-bottom:18px">
+        <h2 id="arrows-h">The web was sketched with labels on its arrows</h2>
+      </div>
+      <p class="pull">"a diagram of circles and arrows, where circles and arrows can stand for anything"</p>
+      <p class="small">Tim Berners-Lee, <a href="https://www.w3.org/History/1989/proposal.html">Information Management: A Proposal</a>, 1989</p>
+      <p>In that first sketch an arrow from A to B could mean that A depends on B, is part of B, made B, refers to B, uses B, or is an example of B.</p>
+      <p>The web that shipped kept the arrows. In everyday use, the labels fell away. HTML can still carry a few, but almost every link you click says one thing only: go there.</p>
+      <p>A bridge puts the label back, and adds two things a link never had. It points at an exact passage instead of a whole page, and it can be seen from the page it points to.</p>
+    </div>
+    <div class="panel">
+      <div class="toggle-row" role="group" aria-label="Show the arrows with or without their labels">
+        <button type="button" class="toggle" id="t-on" aria-pressed="true">As proposed in 1989</button>
+        <button type="button" class="toggle" id="t-off" aria-pressed="false">As mostly used today</button>
+      </div>
+      <ul class="arrows" id="arrowlist">
+        <li><span class="node">A</span><span class="arrow"><span>depends on</span></span><span class="node">B</span></li>
+        <li><span class="node">A</span><span class="arrow"><span>is part of</span></span><span class="node">B</span></li>
+        <li><span class="node">A</span><span class="arrow"><span>made</span></span><span class="node">B</span></li>
+        <li><span class="node">A</span><span class="arrow"><span>refers to</span></span><span class="node">B</span></li>
+        <li><span class="node">A</span><span class="arrow"><span>uses</span></span><span class="node">B</span></li>
+        <li><span class="node">A</span><span class="arrow"><span>is an example of</span></span><span class="node">B</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="parts" aria-labelledby="rel-h" class="flush">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="rel-h">What a bridge is made of</h2>
+    </div>
+    <div class="parts">
+      <div class="part"><h3>Two exact ends</h3><p>A few words, a moment in a video, an image, or a region of a page. As exact as the point needs.</p></div>
+      <div class="part"><h3>One named relationship</h3><p>Chosen from a shared list of <span data-rel-count>23</span>. Each has a reverse reading, so the bridge works from both ends.</p></div>
+      <div class="part"><h3>A reason</h3><p>The maker can say why, and fill in a short proof that a checker can test against the two passages.</p></div>
+      <div class="part"><h3>Signed checks</h3><p>Anyone can check a bridge and sign what they found. The checks travel with it.</p></div>
+    </div>
+
+    <div class="fams">
+      <div class="fam fam-meaning">
+        <h3><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M1 5h32M2 17Q17 -6 32 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span style="color:var(--ink)">Meaning</span></h3>
+        <p>How one passage bears on the truth, scope or idea of the other.</p>
+        <ul class="chips" data-fam="meaning"></ul>
+      </div>
+      <div class="fam fam-mechanics">
+        <h3><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M1 12h32M9 1v16M25 1v16M1 12Q5 11 9 2Q17 18 25 2Q29 11 33 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:var(--ink)">Mechanics</span></h3>
+        <p>What one item does with the other, whatever it thinks of it.</p>
+        <ul class="chips" data-fam="mechanics"></ul>
+      </div>
+      <div class="fam fam-lineage">
+        <h3><svg viewBox="0 0 34 18" aria-hidden="true"><path d="M1 5h32M3 17v-5a4 4 0 0 1 8 0v5M13 17v-5a4 4 0 0 1 8 0v5M23 17v-5a4 4 0 0 1 8 0v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span style="color:var(--ink)">Lineage</span></h3>
+        <p>Where an item came from: made from the other, or a copy or version of it.</p>
+        <ul class="chips" data-fam="lineage"></ul>
+      </div>
+    </div>
+    <noscript><p class="small" style="margin-top:14px">The full list of <span data-rel-count>23</span> relationships, with definitions, is in the <a href="/vocabulary.json">vocabulary</a>.</p></noscript>
+    <div class="defbox" id="defbox" aria-live="polite">
+      <div class="dn">Pick a relationship</div>
+      <p>Each one has a plain definition and a short proof a checker can test. The exact wording lives in the <a href="/vocabulary.json">vocabulary</a> and the <a href="/spec/">spec</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="why" aria-labelledby="why-h" class="flush">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="why-h">Why it matters</h2>
+      <p class="lede">Most of what we know about a sentence lives somewhere else: the study behind it, the correction to it, the reply, the original it was cut from. Today that context is a search away, if you think to look.</p>
+    </div>
+    <div class="grid3 why">
+      <div class="panel">
+        <svg class="mini" viewBox="0 0 240 74" aria-hidden="true"><rect x="2" y="14" width="86" height="46" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="152" y="14" width="86" height="46" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="12" y="32" width="56" height="10" rx="2" fill="var(--hi)"/><rect x="162" y="32" width="56" height="10" rx="2" fill="var(--hi)"/><path d="M68 37H162" stroke="var(--meaning)" stroke-width="3" fill="none"/><path d="M76 37Q115 4 154 37" stroke="var(--meaning)" stroke-width="2" fill="none"/></svg>
+        <h3>Context stays attached</h3>
+        <p>A correction usually sits on a different page from the claim it corrects. A bridge keeps each within reach of the other, at the exact words.</p>
+      </div>
+      <div class="panel">
+        <svg class="mini" viewBox="0 0 240 74" aria-hidden="true"><circle cx="24" cy="37" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="216" cy="37" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M44 29H190M182 22l10 7-10 7" fill="none" stroke="var(--mechanics)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 46H50M58 39l-10 7 10 7" fill="none" stroke="var(--mechanics)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>It reads from both ends</h3>
+        <p>A link runs one way, and the page it points to never knows. A bridge shows up at both passages, so the reader of either one can cross.</p>
+      </div>
+      <div class="panel">
+        <div class="bars" aria-hidden="true">
+          <div class="fam-meaning"><i style="width:52%"></i><span style="color:var(--ink)">supports</span></div>
+          <div class="fam-lineage"><i style="width:27%"></i><span style="color:var(--ink)">qualifies</span></div>
+          <div style="color:var(--bad)"><i style="width:11%"></i><span style="color:var(--ink)">contradicts</span></div>
+        </div>
+        <h3>Kinds, not just counts</h3>
+        <p>A hundred links to a page say it is popular. A hundred bridges can say how many support it, qualify it or contradict it. <span class="small">The bars are an illustration, not data.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="claim" aria-labelledby="claim-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="claim-h">A bridge is a claim, so checking is part of the design</h2>
+      <p class="lede">Anyone can say two passages are related. What matters is what happens next.</p>
+    </div>
+    <div class="ladder">
+      <div class="rung">
+        <div class="num" data-live="open">2,492</div>
+        <h3>Made, and open</h3>
+        <p>Bridges in the open registry <span data-live-when>on 24 December 2026</span>. Open means anyone can add one. It does not mean anyone has checked it.</p>
+        <p style="margin-top:10px"><a href="https://brc222.org/bridges">Browse the open registry</a></p>
+      </div>
+      <div class="rung">
+        <div class="num" data-live="verified">1,559</div>
+        <h3>Checked, and verified</h3>
+        <p>Verified so far by the Overweb registry, which takes in every open bridge and tests both ends and the name of the relationship.</p>
+        <p style="margin-top:10px"><a href="https://theoverweb.org">About the Overweb</a></p>
+      </div>
+      <div class="rung">
+        <div class="num">2</div>
+        <h3>AI models judge, people decide</h3>
+        <p>Two AI models judge each bridge. When they disagree, people decide. That is the design. This page makes no claim about disputes people have settled.</p>
+      </div>
+    </div>
+    <p class="caveat">A plain caveat: the registry is young and narrow. Most of today's bridges come from one research project on one subject. The wider the range of people making bridges, the more useful the map gets.</p>
+  </div>
+</section>
+
+<section id="economy" aria-labelledby="eco-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="eco-h">Where this could lead: a context economy</h2>
+      <p class="lede">Economy in the old sense: people doing useful work for one another, with the work visible and credited. Here the work is context. Four steps, and an honest note on each.</p>
+    </div>
+    <div class="legend" aria-label="What the status marks mean">
+      <span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="currentColor"/></svg>Works today</span>
+      <span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="1" width="6" height="12" fill="currentColor"/></svg>Designed, partly running</span>
+      <span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>Not settled</span>
+    </div>
+    <div class="loop">
+      <div class="station">
+        <h3>Make</h3>
+        <p class="who">People who notice a connection while reading or watching.</p>
+        <ul>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="currentColor"/></svg>Works today</span><span>People make bridges in <a href="https://canopi.live">Canopi</a>. They land in the open registry.</span></li>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>Not settled</span><span>AI agents drafting bridges for people to review.</span></li>
+        </ul>
+      </div>
+      <div class="station">
+        <h3>Check</h3>
+        <p class="who">A second registry that only keeps what passes.</p>
+        <ul>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="currentColor"/></svg>Works today</span><span>The Overweb registry takes in every open bridge. <span data-live="verified">1,559</span> are verified so far.</span></li>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="1" width="6" height="12" fill="currentColor"/></svg>Designed, partly running</span><span>As designed: two AI models judge each one, and people decide disputes.</span></li>
+        </ul>
+      </div>
+      <div class="station">
+        <h3>Use</h3>
+        <p class="who">Readers, researchers, and software that needs sourced context.</p>
+        <ul>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="currentColor"/></svg>Works today</span><span>Every bridge and every passage has a public page, and the data is open to read.</span></li>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>Not settled</span><span>AI assistants asking, before they answer: what has been said about this exact passage, and who checked it?</span></li>
+        </ul>
+      </div>
+      <div class="station">
+        <h3>Return</h3>
+        <p class="who">What comes back to the people who made and checked the context.</p>
+        <ul>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="1" width="6" height="12" fill="currentColor"/></svg>Designed, partly running</span><span>Credit. The format has a place for a maker's proof and signed checks. No bridge in the registry carries a maker's proof yet.</span></li>
+          <li><span class="status"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>Not settled</span><span>Whether value flows back, how, and to whom: makers, checkers, the communities that look after a subject.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="promise">
+      <p><strong>No promise of income here.</strong> No pay model has been chosen. What exists is the part every version of this would need first: a shared, open record of who connected what, and who checked it. The format is CC0, so anyone can use it, or run a registry of their own.</p>
+    </div>
+  </div>
+</section>
+
+<section id="build" aria-labelledby="build-h" class="flush">
+  <div class="wrap grid2">
+    <div>
+      <div class="sec-head" style="margin-bottom:18px">
+        <h2 id="build-h">Build with it</h2>
+        <p>BRC-222 is a JSON-LD format, released CC0. It reuses existing web standards where they exist: CiTO for citation relationships and W3C media fragments for moments in video and audio. Recording a bridge on Bitcoin is optional. The name comes from that world; the format does not depend on it.</p>
+      </div>
+      <pre aria-label="A simplified bridge record">{
+  "@context": "https://brc222.org/schema",
+  "from": { "@id": "https://…", "content": { "exact": "…" } },
+  "to":   { "@id": "https://…", "content": { "exact": "…" } },
+  "relationship": "repliesTo"
+}</pre>
+    </div>
+    <div>
+      <div class="links">
+        <a class="linkcard" href="/spec/"><b>The spec</b><span>Every field, selector and rule. Version history included.</span></a>
+        <a class="linkcard" href="/vocabulary.json"><b>vocabulary.json</b><span>The <span data-rel-count>23</span> relationships, their reverses and proof templates.</span></a>
+        <a class="linkcard" href="https://github.com/Bridgit-DAO/brc222"><b>GitHub</b><span>The source for the format and this site.</span></a>
+        <a class="linkcard" href="https://brc222.org/bridges"><b>The open registry</b><span>Every bridge, with filters, a page per bridge and its JSON.</span></a>
+        <a class="linkcard" href="https://brc222.org/styles"><b>Drawing styles</b><span>Nine ways to draw a bridge. Anyone can submit another.</span></a>
+        <a class="linkcard" href="https://theoverweb.org"><b>The Overweb</b><span>The commons this format is being built for.</span></a>
+      </div>
+      <p class="anchors">The spec used to be this page. Links you already use keep working: <code>/schema</code>, <code>/schema.json</code>, <code>/vocabulary.json</code>, and old links into the spec, which now open <a href="/spec/">the spec page</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="start-h" class="flush">
+  <div class="wrap">
+    <h2 id="start-h" style="margin-bottom:26px">Two ways in</h2>
+    <div class="start">
+      <div class="panel">
+        <h3>Learn it properly, in about an hour</h3>
+        <p>Bridges: how meaning and trust travel across the web. Nine picture frames, twelve check questions, practice, and a one-page summary. Free, no sign-in.</p>
+        <a class="biglink" href="https://desirableproperties.org/pads/learn/bridges">Open the learning pad</a>
+      </div>
+      <div class="panel">
+        <h3>Make your first bridge</h3>
+        <p>Find two passages that belong together. Highlight both, name the relationship, say why. Then see if it survives checking. Canopi is in private beta.</p>
+        <a class="biglink" href="https://canopi.live">Make one in Canopi</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h4>BRC-222</h4>
+      <p style="margin:0">An open format for bridges between passages. CC0: use it for anything.</p>
+    </div>
+    <div>
+      <h4>See</h4>
+      <ul>
+        <li><a href="https://brc222.org/bridges">Explore bridges</a></li>
+        <li><a href="https://brc222.org/styles">Drawing styles</a></li>
+        <li><a href="https://desirableproperties.org/pads/learn/bridges">Learning pad</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Build</h4>
+      <ul>
+        <li><a href="/spec/">Spec</a></li>
+        <li><a href="/vocabulary.json">Vocabulary</a></li>
+        <li><a href="https://github.com/Bridgit-DAO/brc222">GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Around it</h4>
+      <ul>
+        <li><a href="https://canopi.live">Canopi</a></li>
+        <li><a href="https://theoverweb.org">The Overweb</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
