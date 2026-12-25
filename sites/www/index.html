@@ -87,7 +87,7 @@
     <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
     <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
   </ul>
-  <p class="note">Version 2.4.0 (2026-12-24). New: <a href="#families">bridges for what one item does with another</a> (reacts to, replies to, clips from), and ends that are a <a href="#time">stretch of time</a> in a video or recording. See the <a href="#changelog">changelog</a>.</p>
+  <p class="note">Version 2.4.0 (2026-12-24). New: <a href="#families">bridges for what one item does with another</a> (reacts to, replies to, clips from), and ends that are a <a href="#time">segment or an exact moment</a> of a video or recording. See the <a href="#changelog">changelog</a>.</p>
 
   <h2>@context</h2>
   <pre><code>"@context": "https://brc222.org/schema"</code></pre>
@@ -170,7 +170,7 @@
     <li><code>@type</code> defines content type</li>
     <li><code>@id</code> is the unique URL or blockchain reference</li>
     <li><code>blockchain</code> identifies the chain the content resides on</li>
-    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>), a <a href="#time">stretch of time</a> in a video or recording, or a <a href="#regions">region</a></li>
+    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>), a <a href="#time">segment or moment</a> of a video or recording, or a <a href="#regions">region</a></li>
     <li><code>metadata</code> provides optional contextual descriptors</li>
   </ul>
 
@@ -184,7 +184,7 @@
   <p>Supports precise text selection and resilience to minor text changes.</p>
 
   <h2 id="time">Time Selector (video and audio)</h2>
-  <p>A bridge can point at a moment in a video or a recording instead of all of it. The selector is the <a href="https://www.w3.org/TR/annotation-model/#fragment-selector" target="_blank" rel="noopener noreferrer">W3C Web Annotation <code>FragmentSelector</code></a> with a <a href="https://www.w3.org/TR/media-frags/#naming-time" target="_blank" rel="noopener noreferrer">media fragment</a> time, the form other annotation tools already use.</p>
+  <p>A bridge end is normally the whole video or recording, or a <strong>segment</strong> of it. It can also be one <strong>exact moment</strong>. The selector is the <a href="https://www.w3.org/TR/annotation-model/#fragment-selector" target="_blank" rel="noopener noreferrer">W3C Web Annotation <code>FragmentSelector</code></a> with a <a href="https://www.w3.org/TR/media-frags/#naming-time" target="_blank" rel="noopener noreferrer">media fragment</a> time, the form other annotation tools already use.</p>
   <pre><code>"from": {
   "@type": "Video",
   "@id": "https://www.youtube.com/watch?v=[videoId]",
@@ -201,10 +201,22 @@
   <ul>
     <li><code>@id</code>: the video's own address, with no time in it, so every bridge to the video names the same page.</li>
     <li><code>conformsTo</code>: always <code>http://www.w3.org/TR/media-frags/</code>. It tells a time selector apart from a <a href="#regions">region</a>, which has a <code>regionKey</code>.</li>
-    <li><code>value</code>: <code>t=start,end</code> in seconds from the beginning. Give both. <code>t=start</code> alone runs to the end of the recording. Leave <code>content</code> out for the whole video.</li>
-    <li><code>refinedBy</code> (optional): the words said there, from the captions or by ear. They let a verifier check the moment, and find it again if the video is trimmed.</li>
+    <li><strong>Whole video</strong>: leave <code>content</code> out.</li>
+    <li><strong>Segment</strong>, the usual choice: <code>value</code> is <code>t=start,end</code> in seconds from the beginning. Always give the end, even when it is the end of the video.</li>
+    <li><strong>Exact moment</strong>: <code>value</code> is <code>t=start</code>, with <code>"moment": true</code> beside it. See below.</li>
+    <li><code>refinedBy</code> (optional): the words said there, from the captions or by ear. They let a verifier check the passage, and find it again if the video is trimmed.</li>
   </ul>
-  <p>The end's identity is the video plus <code>start</code> and <code>end</code>. The words do not change it, because two people write down the same speech differently. Two bridges to overlapping stretches are different bridges; a reader that wants "everything about this moment" compares the ranges.</p>
+  <h3 id="moment">Exact moment</h3>
+  <pre><code>"content": {
+  "@type": "FragmentSelector",
+  "conformsTo": "http://www.w3.org/TR/media-frags/",
+  "value": "t=754.5",
+  "moment": true
+}</code></pre>
+  <p>Use it for something that has no length: the frame where a chart shows a number, the point where a clip was cut, the instant a ball crosses the line. When someone is speaking, use a segment.</p>
+  <p>The media fragment standard has no form for a single instant: <code>t=754,754</code> is an error there, and <code>t=754</code> means from that second to the end. <code>moment</code> says that the bridge means only the start. A tool that does not know <code>moment</code> still opens the video at the right place. <code>moment</code> is never used with an end, and <code>t=start</code> is never written without <code>moment</code>.</p>
+  <h3>Identity</h3>
+  <p>The end's identity is the video plus <code>start</code> and <code>end</code>; a moment has no end. So a moment and a segment that begins at the same second are different ends, and bridges to them are different bridges. The words do not change it, because two people write down the same speech differently. Bridges to overlapping segments are different bridges too; a reader that wants "everything about this moment" compares the ranges.</p>
 
   <h2 id="regions">Region Selector (changing content)</h2>
   <p>A quote anchors a bridge to words that should not change. A <strong>region</strong> anchors it to the part of a page that holds content which does change: a price, a score, a live feed, a status line, a section of a collaborative pad. The region is the element that wraps that content, and the bridge points at the element, not at what it says.</p>
@@ -261,7 +273,7 @@
   <ul>
     <li><strong>Content type</strong> <code>application/ld+json</code> (or <code>application/json</code>); a <code>charset=utf-8</code> parameter is allowed. Content encodings <code>gzip</code> and <code>deflate</code> are read.</li>
     <li><strong>Body</strong>: UTF-8 JSON, one <code>OrdinalBridge</code> object, or several in a <code>@graph</code> array (a batch). The body cannot contain its own inscription id, so <code>@id</code> and <code>inscriptionId</code> are left out of it; if present, they must name this inscription.</li>
-    <li><strong>What must match.</strong> An inscription is a given bridge when one entry makes the same claim: the same two ends (each end's <code>@id</code> and its <code>content</code> selector: <code>TextQuoteSelector</code> <code>exact</code>, <code>prefix</code>, <code>suffix</code>, or <code>ImageObject</code> <code>url</code>, or a <a href="#time">time selector's</a> <code>value</code>, or none for a whole page) and the same relationship once resolved to its canonical form (an inverse name turns the ends around; a symmetric relationship reads the same either way). The explanation is not part of the claim.</li>
+    <li><strong>What must match.</strong> An inscription is a given bridge when one entry makes the same claim: the same two ends (each end's <code>@id</code> and its <code>content</code> selector: <code>TextQuoteSelector</code> <code>exact</code>, <code>prefix</code>, <code>suffix</code>, or <code>ImageObject</code> <code>url</code>, or a <a href="#time">time selector's</a> <code>value</code> and <code>moment</code>, or none for a whole page) and the same relationship once resolved to its canonical form (an inverse name turns the ends around; a symmetric relationship reads the same either way). The explanation is not part of the claim.</li>
   </ul>
   <p>A registry that carries <code>inscriptionId</code> distinguishes an <strong>asserted</strong> inscription (someone authorised says the bridge is inscribed as X) from a <strong>proven</strong> one (the registry read the inscription from chain data, checked it against the transaction and the output it spends, and found it makes the bridge's claim, with enough confirmations). Only a proven inscription should be published as the bridge's <code>@id</code>. When several bridges answer a lookup, proven-inscribed bridges can be listed first, then asserted ones, then the rest, without hiding any.</p>
 
@@ -387,7 +399,7 @@
 
   <h2 id="changelog">Changelog</h2>
   <ul>
-    <li><strong>2.4.0</strong> (2026-12-24): adds the <a href="#time">time selector</a> (<code>FragmentSelector</code> with <code>conformsTo</code> media fragments, and <code>refinedBy</code> for the words said) for video and audio ends; adds <code>reactsTo</code>, <code>repliesTo</code> and <code>clipsFrom</code> with their inverses; and gives every relationship a <a href="#families">family</a>, <code>meaning</code> or <code>mechanics</code>. Existing bridges are unchanged. Backward compatible.</li>
+    <li><strong>2.4.0</strong> (2026-12-24): adds the <a href="#time">time selector</a> (<code>FragmentSelector</code> with <code>conformsTo</code> media fragments, <code>refinedBy</code> for the words said, and <code>moment</code> for one exact instant) for video and audio ends; adds <code>reactsTo</code>, <code>repliesTo</code> and <code>clipsFrom</code> with their inverses; and gives every relationship a <a href="#families">family</a>, <code>meaning</code> or <code>mechanics</code>. Existing bridges are unchanged. Backward compatible.</li>
     <li><strong>2.3.1</strong> (2026-12-22): corrects which end of a <a href="#crosswalk">crosswalk</a> is broader. "<code>from</code> <code>broadMatch</code> <code>to</code>" means <code>to</code> is broader, and <code>narrowMatch</code> means <code>to</code> is narrower, as in SKOS. The text said the opposite while the terms mapped to the SKOS properties. A crosswalk written to the earlier text needs <code>broadMatch</code> and <code>narrowMatch</code> swapped.</li>
     <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
