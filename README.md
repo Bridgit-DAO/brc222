@@ -3,6 +3,7 @@
 Static site and vocabulary for **BRC-222**, the open JSON-LD format for bridges (`OrdinalBridge`, `CrosswalkBridge`) and content labels (`ContentLabel`).
 
 - The spec: https://brc222.org
+- New to bridges: the [bridge learning pad](https://desirableproperties.org/pads/learn/bridges)
 - For developers who read, write or show bridges: [`docs/briefing-bridge-schema.md`](docs/briefing-bridge-schema.md)
 
 Harvested from Hostinger AI Builder (Sep 2026). See `docs/hostinger-harvest.md`.
