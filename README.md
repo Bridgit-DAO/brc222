@@ -121,4 +121,6 @@ Editing the site's pages? Read the [site notes](docs/site-notes.md) first.
 
 ## Licence
 
-The BRC-222 schema and content are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use them for anything. The fonts in `sites/www/fonts/` have their own licences, which are beside them.
+Everything in this repository, including the schema, the vocabulary and the scripts, is released under [CC0 1.0](LICENSE): use it for anything. The one exception is the fonts in `sites/www/fonts/`, which keep their own licences, beside them.
+
+By opening a pull request, you agree to release your contribution under CC0 too.
