@@ -57,3 +57,8 @@ body {
 .site-footer a {
   color: var(--muted);
 }
+
+.site-header nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
