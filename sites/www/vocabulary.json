@@ -2,7 +2,7 @@
   "version": "2.4.0",
   "dateModified": "2026-12-24",
   "namespace": "https://brc222.org/schema#",
-  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates alone, to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields. An entry may list liveEnds ('source', 'target', in the canonical form): the ends that may be a live region anchor, which follows a page region as its content changes. Every other region end is a snapshot. Each entry has a family: 'meaning' (how one passage bears on the truth, scope or idea of the other) or 'mechanics' (what one item does with the other, whatever it thinks of it). One bridge carries one relationship; the same two ends may have a bridge from each family.",
+  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates (and a credit on the page, where pageCredit is true), to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields. An entry may list liveEnds ('source', 'target', in the canonical form): the ends that may be a live region anchor, which follows a page region as its content changes. Every other region end is a snapshot. Each entry has a family: 'meaning' (how one passage bears on the truth, scope or idea of the other), 'mechanics' (what one item does with the other, whatever it thinks of it) or 'lineage' (where an item came from: it was made from the other, or is a copy or version of it). An entry with pageCredit: true often cannot be judged from words alone; for these, a credit on the page of the item that did the using, naming or linking to the other item, counts as proof of the use, and without one a person must look and listen. One bridge carries one relationship; the same two ends may have several bridges, one from each family that holds.",
   "proofCommonFields": {
     "subject": "What both passages are about, stated specifically enough that a verifier can see it in each quote."
   },
@@ -308,12 +308,12 @@
     },
     {
       "name": "clipsFrom",
-      "family": "mechanics",
+      "family": "lineage",
       "label": "clips from",
-      "definition": "The source contains a piece of the target itself: footage, sound, an image or text copied from it, whole or cut.",
+      "definition": "The source shows a piece of the target as itself: footage, sound, an image or text copied from it, cut or uncut.",
       "inverse": "isClippedBy",
       "inverseLabel": "clipped by",
-      "inverseDefinition": "A piece of the source itself, whole or cut, appears in the target.",
+      "inverseDefinition": "The target shows a piece of the source as itself: footage, sound, an image or text copied from it, cut or uncut.",
       "iri": "http://purl.org/spar/cito/includesExcerptFrom",
       "inverseIri": "http://purl.org/spar/cito/providesExcerptFor",
       "aliases": [
@@ -327,11 +327,335 @@
       "proofTemplate": {
         "fields": {
           "copied": "What the source (from) copies, and where it sits in the target (to).",
-          "changes": "What was cut, joined, reordered or altered between the two, or 'none'."
+          "changes": "What was cut out between the two, or 'none'."
         },
         "verifierChecks": [
           "the copied words, sound or image are in both passages",
-          "changes is complete: anything missing from the from passage within the stretch it copies is named"
+          "changes is complete: anything missing from the from passage within the stretch it copies is named",
+          "parts may be cut out but nothing is replaced, added or put in a new order (that is alters), and the whole item copied by someone else is reuploads"
+        ]
+      }
+    },
+    {
+      "name": "samples",
+      "family": "lineage",
+      "pageCredit": true,
+      "label": "samples",
+      "definition": "The source builds a slice of the target's own recording into a new recording.",
+      "inverse": "isSampledBy",
+      "inverseLabel": "sampled by",
+      "inverseDefinition": "A slice of the source's own recording is built into the target, a new recording.",
+      "iri": "https://brc222.org/schema#samples",
+      "inverseIri": "https://brc222.org/schema#isSampledBy",
+      "aliases": [],
+      "inverseAliases": [
+        "sampledBy",
+        "sampledIn"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "slice": "Which part of the target (to) is used, and where it is heard in the source (from).",
+          "credit": "The credit on the source's (from's) page that names or links to the target (to), and where it is, or 'none'.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "a credit on the from page that names or links to the to item is enough for the use itself; with no credit, a person has looked at or listened to both",
+          "the from item is a new recording with the slice inside it; a song playing under other content is usesAudioFrom, and the tune played or sung again is recreates",
+          "from is not dated before to"
+        ]
+      }
+    },
+    {
+      "name": "usesAudioFrom",
+      "family": "lineage",
+      "pageCredit": true,
+      "label": "uses audio from",
+      "definition": "The source plays the target's sound, such as a song, a voice or a track, under or with content of its own.",
+      "inverse": "audioUsedBy",
+      "inverseLabel": "audio used by",
+      "inverseDefinition": "The target plays the source's sound under or with content of its own.",
+      "iri": "https://brc222.org/schema#usesAudioFrom",
+      "inverseIri": "https://brc222.org/schema#audioUsedBy",
+      "aliases": [
+        "usesSoundFrom"
+      ],
+      "inverseAliases": [
+        "soundUsedBy"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "audio": "Which sound is used, and where it plays in the source (from).",
+          "credit": "The credit on the source's (from's) page that names or links to the target (to), and where it is, or 'none'.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "a credit on the from page that names or links to the to item is enough for the use itself; with no credit, a person has looked at or listened to both",
+          "the sound is the target's own recording, not a new performance of it (that is recreates)",
+          "from is not dated before to"
+        ]
+      }
+    },
+    {
+      "name": "remixes",
+      "family": "lineage",
+      "pageCredit": true,
+      "label": "remixes",
+      "definition": "The source is a new version of the target as a whole, made from the target's own sound, picture or text.",
+      "inverse": "isRemixedBy",
+      "inverseLabel": "remixed by",
+      "inverseDefinition": "The target is a new version of the source as a whole, made from the source's own sound, picture or text.",
+      "iri": "https://brc222.org/schema#remixes",
+      "inverseIri": "https://brc222.org/schema#isRemixedBy",
+      "aliases": [
+        "remixOf"
+      ],
+      "inverseAliases": [
+        "remixedBy",
+        "remixedIn"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "material": "What the source (from) takes from the target (to).",
+          "newWork": "What makes the source a new version in its own right.",
+          "credit": "The credit on the source's (from's) page that names or links to the target (to), and where it is, or 'none'.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "a credit on the from page that names or links to the to item is enough for the use of the material; with no credit, a person has looked at or listened to both",
+          "the from item is a version of the whole to item, not one slice of it (samples) or one piece shown as itself (clipsFrom)",
+          "from is not dated before to"
+        ]
+      }
+    },
+    {
+      "name": "alters",
+      "family": "lineage",
+      "pageCredit": true,
+      "label": "alters",
+      "definition": "The source takes the target and changes what it shows, or what someone says or does in it. It does not say why, or whether viewers were told.",
+      "inverse": "isAlteredBy",
+      "inverseLabel": "altered by",
+      "inverseDefinition": "The target takes the source and changes what it shows, or what someone says or does in it. It does not say why, or whether viewers were told.",
+      "iri": "https://brc222.org/schema#alters",
+      "inverseIri": "https://brc222.org/schema#isAlteredBy",
+      "aliases": [
+        "alteredFrom"
+      ],
+      "inverseAliases": [
+        "alteredBy",
+        "alteredIn"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "original": "The passage in the target (to) that was changed.",
+          "altered": "What the source (from) shows or says in its place.",
+          "credit": "The credit on the source's (from's) page that names or links to the target (to), and where it is, or 'none'.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "the two passages are the same scene, recording, image or text apart from the change",
+          "something is replaced, added or put in a new order; if parts are only cut out, it is clipsFrom with its changes named",
+          "a credit on the from page that names or links to the to item is enough for which item is the original, but never for what was changed; with no credit, a person has looked at or listened to both",
+          "from is not dated before to"
+        ]
+      }
+    },
+    {
+      "name": "recreates",
+      "family": "lineage",
+      "pageCredit": true,
+      "label": "recreates",
+      "definition": "The source makes the target again: it copies the work, but not the recording or file itself.",
+      "inverse": "isRecreatedBy",
+      "inverseLabel": "recreated by",
+      "inverseDefinition": "The target makes the source again: it copies the work, but not the recording or file itself.",
+      "iri": "https://brc222.org/schema#recreates",
+      "inverseIri": "https://brc222.org/schema#isRecreatedBy",
+      "aliases": [
+        "coverOf"
+      ],
+      "inverseAliases": [
+        "recreatedBy",
+        "coveredBy"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "copied": "What is made again: a tune, a script, a scene, a design, an animation.",
+          "newMaking": "How the source (from) was made anew, such as performed, filmed or drawn again.",
+          "credit": "The credit on the source's (from's) page that names or links to the target (to), and where it is, or 'none'.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "a credit on the from page that names or links to the to item is enough for what was copied; with no credit, a person has looked at or listened to both",
+          "without a credit, the match is too close and too specific to be the same general idea",
+          "from is not dated before to"
+        ]
+      }
+    },
+    {
+      "name": "continues",
+      "family": "lineage",
+      "label": "continues",
+      "definition": "The source is the next part of the target: it picks up where the target stopped.",
+      "inverse": "isContinuedBy",
+      "inverseLabel": "continued by",
+      "inverseDefinition": "The target is the next part of the source: it picks up where the source stopped.",
+      "iri": "https://brc222.org/schema#continues",
+      "inverseIri": "https://brc222.org/schema#isContinuedBy",
+      "aliases": [
+        "nextPartOf"
+      ],
+      "inverseAliases": [
+        "continuedBy",
+        "nextPart"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "handover": "How the source (from) picks up the target (to): a part number, a 'last time', or the point where it resumes.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "the from item presents itself as the next part, or resumes at the point where the to item stops",
+          "sharing a series is not enough; that is isMemberOf",
+          "from is not dated before to"
+        ]
+      }
+    },
+    {
+      "name": "translates",
+      "family": "lineage",
+      "label": "translates",
+      "definition": "The source gives the same words as the target in another language or form: a dub, subtitles, a transcript.",
+      "inverse": "isTranslatedBy",
+      "inverseLabel": "translated by",
+      "inverseDefinition": "The target gives the same words as the source in another language or form: a dub, subtitles, a transcript.",
+      "iri": "https://brc222.org/schema#translates",
+      "inverseIri": "https://brc222.org/schema#isTranslatedBy",
+      "aliases": [
+        "translationOf"
+      ],
+      "inverseAliases": [
+        "translatedBy",
+        "translatedIn"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "forms": "The language and form of each end.",
+          "coverage": "What is left out, added or uncertain, or 'none'."
+        },
+        "verifierChecks": [
+          "the from passage says what the to passage says, in full for the stretch it covers",
+          "coverage is complete; a shorter retelling is summarizes"
+        ]
+      }
+    },
+    {
+      "name": "summarizes",
+      "family": "lineage",
+      "label": "summarizes",
+      "definition": "The source retells the target in shorter form, in its own words.",
+      "inverse": "isSummarizedBy",
+      "inverseLabel": "summarized by",
+      "inverseDefinition": "The target retells the source in shorter form, in its own words.",
+      "iri": "https://brc222.org/schema#summarizes",
+      "inverseIri": "https://brc222.org/schema#isSummarizedBy",
+      "aliases": [
+        "summaryOf",
+        "summarises"
+      ],
+      "inverseAliases": [
+        "summarizedBy",
+        "summarisedBy"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "points": "The points of the target (to) that the source (from) retells.",
+          "omissions": "Anything important left out, or 'none'."
+        },
+        "verifierChecks": [
+          "each point is in the to passage and is not changed in meaning",
+          "the from passage is about the to item as a whole, or the stretch it names, and is not a cut of its own footage or text (clipsFrom)"
+        ]
+      }
+    },
+    {
+      "name": "updates",
+      "family": "lineage",
+      "label": "updates",
+      "definition": "The source is a newer version of the target, meant to take its place.",
+      "inverse": "isUpdatedBy",
+      "inverseLabel": "updated by",
+      "inverseDefinition": "The target is a newer version of the source, meant to take its place.",
+      "iri": "https://brc222.org/schema#updates",
+      "inverseIri": "https://brc222.org/schema#isUpdatedBy",
+      "aliases": [
+        "newVersionOf"
+      ],
+      "inverseAliases": [
+        "updatedBy",
+        "newVersion"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "replacement": "How the source (from) shows that it takes the place of the target (to).",
+          "changed": "What is different.",
+          "timing": "The two dates, showing the source is not earlier than the target."
+        },
+        "verifierChecks": [
+          "the from item, its page or its maker says it replaces or revises the to item",
+          "both are by the same maker, or by someone who took over the item",
+          "from is dated after to"
+        ]
+      }
+    },
+    {
+      "name": "reuploads",
+      "family": "lineage",
+      "label": "reuploads",
+      "definition": "The source is a later copy of the whole target, posted by someone else, even with a new title or thumbnail. It does not say whether they had permission.",
+      "inverse": "isReuploadedBy",
+      "inverseLabel": "reuploaded by",
+      "inverseDefinition": "The target is a later copy of the whole source, posted by someone else, even with a new title or thumbnail. It does not say whether they had permission.",
+      "iri": "https://brc222.org/schema#reuploads",
+      "inverseIri": "https://brc222.org/schema#isReuploadedBy",
+      "aliases": [
+        "reuploadOf",
+        "reposts"
+      ],
+      "inverseAliases": [
+        "reuploadedBy",
+        "reuploadedAs"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "match": "What shows that the two are the same item: the same words, length, picture or sound.",
+          "packaging": "What differs around it, such as the title, thumbnail or description, or 'none'.",
+          "timing": "The two dates, showing the source was posted later than the target."
+        },
+        "verifierChecks": [
+          "the two are the same item from start to end; a piece of it is clipsFrom, and changed content is alters",
+          "the two were posted by different people",
+          "from is dated after to; when the dates do not settle it, use sameItemAs"
+        ]
+      }
+    },
+    {
+      "name": "sameItemAs",
+      "family": "lineage",
+      "symmetric": true,
+      "label": "same as",
+      "definition": "The source and the target are the same item in two places, such as a joint post on two channels or one episode on two services. It does not say which came first. It reads the same from either end.",
+      "iri": "https://brc222.org/schema#sameItemAs",
+      "aliases": [
+        "sameAs"
+      ],
+      "proofTemplate": {
+        "fields": {
+          "match": "What shows that the two are the same item: the same words, length, picture or sound."
+        },
+        "verifierChecks": [
+          "the two are the same item from start to end, whatever their titles or thumbnails",
+          "if one is a later copy posted by someone else, reuploads says more"
         ]
       }
     }

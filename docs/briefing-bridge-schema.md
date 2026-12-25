@@ -60,18 +60,33 @@ Every relationship is an **inverse pair**, or is **symmetric** (its own inverse,
 | `isMemberOf` | mechanics | `hasMember` | The source belongs to the collection, series, set or group the target describes. | BRC-222 |
 | `reactsTo` | mechanics | `hasReactionFrom` | The source plays, shows or quotes the target and responds to it. It does not say whether the source agrees. | BRC-222 |
 | `repliesTo` | mechanics | `hasReplyFrom` | The source answers the target: it speaks to the target's maker, or answers what the target asked or said about the source's maker. | CiTO |
-| `clipsFrom` | mechanics | `isClippedBy` | The source contains a piece of the target itself: footage, sound, an image or text copied from it, whole or cut. | CiTO |
+| `clipsFrom` | lineage | `isClippedBy` | The source shows a piece of the target as itself: footage, sound, an image or text copied from it, cut or uncut. | CiTO |
+| `samples` | lineage | `isSampledBy` | The source builds a slice of the target's own recording into a new recording. | BRC-222 |
+| `usesAudioFrom` | lineage | `audioUsedBy` | The source plays the target's sound, such as a song, a voice or a track, under or with content of its own. | BRC-222 |
+| `remixes` | lineage | `isRemixedBy` | The source is a new version of the target as a whole, made from the target's own sound, picture or text. | BRC-222 |
+| `alters` | lineage | `isAlteredBy` | The source takes the target and changes what it shows, or what someone says or does in it. It does not say why, or whether viewers were told. | BRC-222 |
+| `recreates` | lineage | `isRecreatedBy` | The source makes the target again: it copies the work, but not the recording or file itself. | BRC-222 |
+| `continues` | lineage | `isContinuedBy` | The source is the next part of the target: it picks up where the target stopped. | BRC-222 |
+| `translates` | lineage | `isTranslatedBy` | The source gives the same words as the target in another language or form: a dub, subtitles, a transcript. | BRC-222 |
+| `summarizes` | lineage | `isSummarizedBy` | The source retells the target in shorter form, in its own words. | BRC-222 |
+| `updates` | lineage | `isUpdatedBy` | The source is a newer version of the target, meant to take its place. | BRC-222 |
+| `reuploads` | lineage | `isReuploadedBy` | The source is a later copy of the whole target, posted by someone else, even with a new title or thumbnail. It does not say whether they had permission. | BRC-222 |
+| `sameItemAs` | lineage | *(symmetric)* | The source and the target are the same item in two places, such as a joint post on two channels or one episode on two services. It does not say which came first. It reads the same from either end. | BRC-222 |
 <!-- vocabulary:briefing-table:end -->
 
 Read each as "`from` *relationship* `to`". Full definitions for both forms: https://brc222.org/#relationships.
 
-**Why these and not others.** A relationship is in the list only if a verifier can judge it **from the two anchored passages and their dates alone**. The set escalates on two axes. Positive: `supports` gives evidence for; `corroborates` adds that the evidence is *independent*; `confirms` adds that it is *conclusive* (a primary record, a replication, a decisive check). Negative: `contradicts` says two passages conflict without saying who is right; `refutes` says one is false, with evidence. Independence and conclusiveness are different things: one primary record can confirm without being independent corroboration, and two blogs can corroborate each other without confirming anything. `qualifies` says the target holds, but not as broadly as stated.
+**Why these and not others.** A relationship is in the list only if a verifier can judge it **from the two anchored passages and their dates alone**, or, for the five marked `pageCredit`, from a credit on the page. The set escalates on two axes. Positive: `supports` gives evidence for; `corroborates` adds that the evidence is *independent*; `confirms` adds that it is *conclusive* (a primary record, a replication, a decisive check). Negative: `contradicts` says two passages conflict without saying who is right; `refutes` says one is false, with evidence. Independence and conclusiveness are different things: one primary record can confirm without being independent corroboration, and two blogs can corroborate each other without confirming anything. `qualifies` says the target holds, but not as broadly as stated.
 
-**Two families (2.4.0).** `meaning` relationships say how one passage bears on the truth, scope or idea of the other. `mechanics` relationships (`cites`, `isMemberOf`, `reactsTo`, `repliesTo`, `clipsFrom`) say what one item does with the other, whatever it thinks of it. A bridge carries one relationship, so a reaction that also takes a position is two bridges, one from each family, each anchored where it holds and verified apart. Never replace one with the other: "reacts to" and "contradicts" can both be true. Between the same two ends use the most specific mechanics relationship that holds: `repliesTo`, else `reactsTo`, else `cites`.
+**Three families (2.4.0).** `meaning` relationships say how one passage bears on the truth, scope or idea of the other. `mechanics` relationships (`cites`, `isMemberOf`, `reactsTo`, `repliesTo`) say what one item does with the other, whatever it thinks of it. `lineage` relationships (`clipsFrom` and eleven more) say where an item came from: it was made from the other, or is a copy or version of it. Families divide the relationships between passages; a crosswalk bridge (section 6) is a different kind of bridge and has none. A bridge carries one relationship, so a reaction that also takes a position is two bridges, one for each, each anchored where it holds and verified apart. Never replace one with the other: "reacts to" and "contradicts" can both be true. Between the same two ends use the most specific mechanics relationship that holds: `repliesTo`, else `reactsTo`, else `cites`; lineage bridges stand beside them.
 
 `reactsTo` passes the test that `amplifies` failed: that B plays A and responds to it can be seen in the two passages. How far A spread still cannot, so it is counted from bridges, never claimed in one.
 
-**Considered for 2.4.0 and left out.** `remixes`: duets and stitches are already `clipsFrom` plus `reactsTo`, and a musical or visual remix cannot be judged from words. `continues`: the next link in a chain is found by following `reactsTo`, and a part 2 is `extends` or `isMemberOf` a series.
+**Lineage: which one.** Copied whole and unchanged: `reuploads` (posted later by someone else, even with a new title or thumbnail), or `sameItemAs` (one item in two places, or the dates do not settle it). A piece shown as itself: `clipsFrom` (cuts allowed, named in `changes`). Same item with something replaced, added or reordered: `alters` (needs an original; a fake made from nothing is `isRefutedBy` the evidence). New work from its material: `samples` (a slice in a new recording), `usesAudioFrom` (its sound under other content), `remixes` (a new version of the whole). Made again without the recording: `recreates`. Same content another way: `translates`, `summarizes`. Came next: `continues`, `updates`. None of them says whether it was allowed or honest.
+
+**A credit on the page counts as proof (2.4.0).** Entries with `"pageCredit": true` (`samples`, `usesAudioFrom`, `remixes`, `alters`, `recreates`) often cannot be judged from words. A credit by the maker or the platform, on the page of the item that did the using, that names or links to the item used is proof of the use. It goes in the `credit` proof field. With no credit (`'none'`), a person must look or listen, so an AI judge that reads only captions must not attest. A credit never shows permission, and for `alters` it shows only which item is the original.
+
+**Considered for 2.4.0 and left out.** Reviews: `reactsTo` plus a meaning bridge says it. Collaborates with: a joint video on two channels is `sameItemAs`, and who made it belongs to the item. Uses the same sound: both have `usesAudioFrom` to one track, so it is found by following them. Trailer for: `clipsFrom`, or `isMemberOf` its campaign. Same event: it holds between too many things. Parodies, inspired by, copied from, impersonates: they claim an intent that the passages cannot show; use `recreates`, `alters` or `reactsTo` for what can be seen.
 
 **Retired, and why.** Do not add these back, and reject them on input:
 
@@ -102,7 +117,7 @@ Matching ignores case and punctuation, so `is-supported-by`, `Is Supported By` a
 
 ## 4. The vocabulary is data: do not hardcode names
 
-`https://brc222.org/vocabulary.json` is the **single source of truth**. The schema (`/schema`) and the table on the page are generated from it. Each entry holds: `name`, `family`, `inverse`, `label`, `inverseLabel`, both definitions, both IRIs, and `aliases` / `inverseAliases`. A symmetric entry has `"symmetric": true` and only `name`, `family`, `label`, `definition`, `iri` and `aliases`; it has no inverse fields.
+`https://brc222.org/vocabulary.json` is the **single source of truth**. The schema (`/schema`) and the table on the page are generated from it. Each entry holds: `name`, `family`, `inverse`, `label`, `inverseLabel`, both definitions, both IRIs, `aliases` / `inverseAliases`, and `"pageCredit": true` where a credit on the page counts as proof. A symmetric entry has `"symmetric": true` and only `name`, `family`, `label`, `definition`, `iri` and `aliases`; it has no inverse fields.
 
 - **Vendor a copy** and drive validation, UI, error messages and filters from it. The Bridge Registry and Canopi both do. Nothing in their code names a relationship, so adding one is a new JSON entry.
 - Each vendored copy needs a `--check` that fails when it falls behind the published file.
@@ -111,7 +126,7 @@ Matching ignores case and punctuation, so `is-supported-by`, `Is Supported By` a
 
 ## 5. RDF
 
-BRC-222 is JSON-LD, so a bridge expands to RDF. `relationship` is typed `@vocab`, so its value is an **IRI**, not a string: `isSupportedBy` becomes `http://purl.org/spar/cito/isSupportedBy`. CiTO (the Citation Typing Ontology) IRIs are used wherever the meaning matches; `corroborates`, `contradicts`, `isMemberOf` and `reactsTo` (and their inverses) use `https://brc222.org/schema#<name>`. Crosswalk `match` values expand to SKOS IRIs.
+BRC-222 is JSON-LD, so a bridge expands to RDF. `relationship` is typed `@vocab`, so its value is an **IRI**, not a string: `isSupportedBy` becomes `http://purl.org/spar/cito/isSupportedBy`. CiTO (the Citation Typing Ontology) IRIs are used wherever the meaning matches; `corroborates`, `contradicts`, `isMemberOf`, `reactsTo` and every lineage relationship except `clipsFrom` (and their inverses) use `https://brc222.org/schema#<name>`. Crosswalk `match` values expand to SKOS IRIs.
 
 Caveat: `TextQuoteSelector` is in the BRC-222 namespace (`https://brc222.org/schema#TextQuoteSelector`), **not** the W3C Web Annotation one (`http://www.w3.org/ns/oa#TextQuoteSelector`). Same shape, different IRI, so RDF tools will not treat them as the same thing.
 
