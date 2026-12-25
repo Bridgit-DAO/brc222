@@ -138,12 +138,13 @@ Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, opti
 
 ### Content labels: one end, not a bridge (2.4.0)
 
-`ContentLabel` is a signed claim about one item: `about` (one bridge end), `labelType` (`appearsFake`, `verifiedAuthentic` or `satire`), `fakeKind` with `appearsFake` (`deepfake`, `shallowFake`, `wrongStory`, `methodUnknown`), `explanation`, `basis`, `labeler`, `timestamp`, `signature`, and `responses` that back or dispute it. The list is `labels` in `vocabulary.json`. No registry stores labels yet.
+`ContentLabel` is a signed claim about one item: `about` (one bridge end), `labelType` (`appearsFake`, `verifiedAuthentic`, `satire`, `madeWithAI` or `withdrawnByMaker`), `fakeKind` with `appearsFake` (`deepfake`, `shallowFake`, `wrongStory`, `methodUnknown`), `explanation`, `basis`, `labeler`, `timestamp`, `signature`, and `responses` that back or dispute it. The list is `labels` in `vocabulary.json`. No registry stores labels yet.
 
 - The label is what people dispute. `alters` records only that one item is a changed copy of another. Evidence is an ordinary bridge from the label (`isSupportedBy`, `isRefutedBy`).
 - Never show an unbacked label on the item, never decide by vote count or by a detection tool, and word a fake as "appears to be".
 - `verifiedAuthentic` means an unaltered file and a named person who vouches for its source. It does not mean true or unstaged. A camera signature is one way to check the file. A missing one means nothing.
 - `satire` and `wrongStory` are about how one post presents itself, so they do not follow a copy.
+- `madeWithAI` says how an item was made, never that it misleads. `withdrawnByMaker` needs the maker's own statement; a deleted item is not enough.
 - Never make sexual fakes searchable, and never inscribe a label.
 
 ## 7. Where bridges live and how to use them

@@ -172,7 +172,9 @@
     "wrongStory": "https://brc222.org/schema#wrongStory",
     "methodUnknown": "https://brc222.org/schema#methodUnknown",
     "verifiedAuthentic": "https://brc222.org/schema#verifiedAuthentic",
-    "satire": "https://brc222.org/schema#satire"
+    "satire": "https://brc222.org/schema#satire",
+    "madeWithAI": "https://brc222.org/schema#madeWithAI",
+    "withdrawnByMaker": "https://brc222.org/schema#withdrawnByMaker"
   },
   "@type": "DefinedTermSet",
   "name": "BRC-222 OrdinalBridge JSON-LD Schema",

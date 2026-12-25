@@ -748,6 +748,41 @@
           "with no notice, the reasons show that the item cannot be taken as real"
         ]
       }
+    },
+    {
+      "name": "madeWithAI",
+      "label": "made with AI",
+      "definition": "AI made the item, or changed what it shows or what someone says in it. It does not say that the item misleads. Small edits, such as color, captions or noise removal, do not count.",
+      "iri": "https://brc222.org/schema#madeWithAI",
+      "followsCopies": true,
+      "basisTemplate": {
+        "fields": {
+          "disclosure": "Where the maker, the platform or a signature on the file says that AI was used, or 'none'.",
+          "extent": "What AI made or changed."
+        },
+        "verifierChecks": [
+          "a disclosure by the maker or the platform, or a valid signature that records it, is enough",
+          "with no disclosure, the reasons name what shows it, and a person has looked at or listened to the item",
+          "a detection tool's result may support the label but does not decide it"
+        ]
+      }
+    },
+    {
+      "name": "withdrawnByMaker",
+      "label": "withdrawn by its maker",
+      "definition": "The maker has said that they take the item back, or that it should not be relied on. It does not say that the item is false.",
+      "iri": "https://brc222.org/schema#withdrawnByMaker",
+      "followsCopies": true,
+      "basisTemplate": {
+        "fields": {
+          "statement": "Where the maker says so, and when."
+        },
+        "verifierChecks": [
+          "the statement is by the maker, or by whoever took over the item, and names it",
+          "a deleted item with no statement is not enough, since a platform may have removed it",
+          "when a newer version takes its place, an updates bridge says so as well"
+        ]
+      }
     }
   ]
 }
