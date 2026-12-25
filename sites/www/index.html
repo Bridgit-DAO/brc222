@@ -87,7 +87,7 @@
     <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
     <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
   </ul>
-  <p class="note">Version 2.4.0 (2026-12-24). New: <a href="#families">bridges for what one item does with another</a> (reacts to, replies to), <a href="#lineage">for where an item came from</a> (clips from, samples, remixes, translates and eight more), <a href="#credit">credits that count as proof</a>, and ends that are a <a href="#time">segment or an exact moment</a> of a video or recording. See the <a href="#changelog">changelog</a>.</p>
+  <p class="note">Version 2.4.0 (2026-12-24). New: <a href="#families">bridges for what one item does with another</a> (reacts to, replies to), <a href="#lineage">for where an item came from</a> (clips from, samples, remixes, translates and eight more), <a href="#credit">credits that count as proof</a>, <a href="#labels">content labels</a> (appears to be fake, verified authentic, satire), and ends that are a <a href="#time">segment or an exact moment</a> of a video or recording. See the <a href="#changelog">changelog</a>.</p>
 
   <h2>@context</h2>
   <pre><code>"@context": "https://brc222.org/schema"</code></pre>
@@ -440,9 +440,104 @@
   </ul>
   <p>Verification of a crosswalk checks that each <code>@id</code> resolves to a node in the stated <code>graph</code> and that the <code>match</code> holds.</p>
 
+  <h2 id="labels">Content Labels</h2>
+  <p>A content label is a signed claim about <strong>one</strong> item: that it appears to be fake, that it is verified authentic, or that it is satire. It is not a bridge, because it has no second end. A fake often has no original that anyone can find, and people still need to find it, question it and see who says what.</p>
+  <pre><code>{
+  "@context": "https://brc222.org/schema",
+  "@type": "ContentLabel",
+  "@id": "https://labels.example.org/8c1f",
+  "about": {
+    "@type": "Video",
+    "@id": "https://videos.example.org/watch/abc",
+    "content": {
+      "@type": "FragmentSelector",
+      "conformsTo": "http://www.w3.org/TR/media-frags/",
+      "value": "t=12,41"
+    }
+  },
+  "labelType": "appearsFake",
+  "fakeKind": "shallowFake",
+  "explanation": "The speech runs slower here than in the full recording.",
+  "basis": {
+    "signs": "From 0:12 to 0:41 the voice is lower and slower than in the rest of the video",
+    "presentedAsReal": "The title presents it as unedited footage",
+    "original": "https://videos.example.org/watch/full"
+  },
+  "labeler": "https://people.example.org/ana",
+  "timestamp": "2026-12-20T18:00:00Z",
+  "signature": "...",
+  "responses": [
+    {
+      "@type": "LabelResponse",
+      "stance": "disputes",
+      "responder": "https://people.example.org/ben",
+      "explanation": "The full recording has the same slow passage at 14:02.",
+      "timestamp": "2026-12-21T09:30:00Z",
+      "signature": "..."
+    }
+  ]
+}</code></pre>
+
+  <h3>Fields:</h3>
+  <ul>
+    <li><code>@type</code> (string): Fixed value "ContentLabel"</li>
+    <li><code>@id</code> (string): A stable IRI, so evidence can be bridged to the label.</li>
+    <li><code>about</code> (object): The item, written as one end of a bridge: a whole page or video, a passage, an image, a <a href="#time">segment or a moment</a>.</li>
+    <li><code>labelType</code> (string): One of the labels below.</li>
+    <li><code>fakeKind</code> (string): Required with <code>appearsFake</code>, and used with no other label.</li>
+    <li><code>explanation</code> (string, required): The labeler's reasons, about the item and never about a person.</li>
+    <li><code>basis</code> (object): What the label rests on, with the fields listed for it below.</li>
+    <li><code>labeler</code>, <code>timestamp</code>, <code>signature</code>: Who says so, and when. All three are required. There are no anonymous labels.</li>
+    <li><code>withdrawn</code> (ISO 8601 date-time, optional): When the labeler took the label back. It then counts for nothing, and the record stays.</li>
+    <li><code>responses</code> (array): What others say about the label. <code>stance</code> is <code>backs</code> or <code>disputes</code>. Each response has its own <code>responder</code>, <code>explanation</code>, <code>timestamp</code> and <code>signature</code>.</li>
+  </ul>
+  <!-- vocabulary:label-table:start -->
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Label</th><th>Definition</th><th>Kinds</th><th>Basis fields</th><th>What a verifier checks</th><th>Follows an unchanged copy</th></tr></thead>
+    <tbody>
+      <tr><td><code>appearsFake</code><br>appears to be fake</td><td>The item presents something as real that appears not to have happened, or not that way. It says nothing about who made it or why. An item that openly says it is a joke or is made with AI does not count.</td><td><code>deepfake</code> (deepfake): AI made or swapped a face, a voice or a scene.<br><code>shallowFake</code> (shallow fake): Ordinary editing did it, such as slowing down speech or reordering words.<br><code>wrongStory</code> (real footage, wrong story): Nothing was edited, but the caption, date or place given with it is false.<br><code>methodUnknown</code> (not sure how): It looks fake, and the method is not clear.</td><td><code>signs</code>: What in the item looks wrong, and at which point.<br><code>presentedAsReal</code>: How the item presents itself as real.<br><code>original</code>: The original it was changed from, if known, also linked with an alters bridge, or &#x27;none found&#x27;.</td><td>the signs are there, at the point named<br>the item does not say openly that it is a joke or made with AI<br>the label and its reasons speak about the item, not about a person<br>a detection tool&#x27;s result may support the label but does not decide it</td><td>Yes, except <code>wrongStory</code></td></tr>
+      <tr><td><code>verifiedAuthentic</code><br>verified authentic</td><td>The item is what the camera or recorder captured, unaltered, and a named person vouches for where it came from. It does not say that the scene was not staged, or that a caption is true.</td><td>None</td><td><code>fileCheck</code>: How the item was found to be unaltered: compared with the original file, or by a signature made at capture, and by whom.<br><code>source</code>: Who recorded it, when and where, and how the person vouching knows.<br><code>notChecked</code>: What was not checked, or &#x27;none&#x27;.</td><td>the file check was made on this item or on an identical copy<br>a signature made at capture is valid and has not been revoked; a missing signature counts neither way<br>a named person vouches for the source<br>someone unconnected with whoever recorded it has checked the file</td><td>Yes</td></tr>
+      <tr><td><code>satire</code><br>satire</td><td>The item presents itself as a joke or a parody.</td><td>None</td><td><code>notice</code>: Where the item, its page or its channel says or shows that it is a joke, or &#x27;none&#x27;.</td><td>the notice is on this item, its page or its channel, and a viewer would see it<br>with no notice, the reasons show that the item cannot be taken as real</td><td>No</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <!-- vocabulary:label-table:end -->
+
+  <h3 id="label-disputes">Backing and disputing</h3>
+  <p><strong>The label is the claim, so the label is what people dispute.</strong> An <code>alters</code> bridge records only that one item is a changed copy of another. The same label on the same item from a second person is not a second label: it backs the first.</p>
+  <p>Evidence for or against a label is an ordinary bridge with the label as <code>from</code>: the label <code>isSupportedBy</code> a report, or <code>isRefutedBy</code> the full recording.</p>
+  <p>Where a label stands is worked out from its responses and is never written in the label:</p>
+  <ul>
+    <li><strong>Not yet backed:</strong> only the labeler says so. Show it only to people who search for unbacked labels, never on the item.</li>
+    <li><strong>Backed:</strong> enough unconnected people back it. The suggested minimum is two besides the labeler. For <code>verifiedAuthentic</code> it is one, who has checked the file.</li>
+    <li><strong>Disputed:</strong> it is backed, and someone disputes it with reasons. Keep it findable and give both sides equal room. People settle it, not a count of votes and not a detection tool.</li>
+    <li><strong>Upheld</strong> or <strong>did not hold up:</strong> after review. An upheld fake still reads "appears to be". A label that did not hold up is shown only in the record.</li>
+  </ul>
+
+  <h3 id="labels-meet">When labels meet</h3>
+  <ul>
+    <li><strong><code>satire</code> and <code>appearsFake</code>:</strong> when the item itself says it is a joke, <code>satire</code> stands. When the notice is missing or easy to miss, both are disputed.</li>
+    <li><strong><code>verifiedAuthentic</code> and a <code>deepfake</code> or <code>shallowFake</code>:</strong> both cannot hold, so both are disputed until someone compares the original file.</li>
+    <li><strong><code>verifiedAuthentic</code> and <code>wrongStory</code>:</strong> both can hold. The footage is real and the caption is false.</li>
+    <li><strong><code>verifiedAuthentic</code> and <code>satire</code>:</strong> both can hold, as with a filmed sketch.</li>
+  </ul>
+  <p>A label that follows an unchanged copy also holds for items linked by <code>sameItemAs</code> or <code>reuploads</code>. The others are about how one post presents itself, so each copy is judged on its own.</p>
+
+  <h3 id="authentic">What "verified authentic" does not say</h3>
+  <p>A signature made by the camera, such as <a href="https://spec.c2pa.org/specifications/specifications/2.4/explainer/Explainer.html" target="_blank" rel="noopener noreferrer">Content Credentials</a>, shows that a file has not changed since it was signed. It cannot show that the scene was not staged or that a caption is true. A signature can be removed from a file, so a missing one is not a sign of a fake. Always show what was checked next to the label.</p>
+
+  <h3 id="label-care">Care with labels</h3>
+  <ul>
+    <li>Word a fake as "appears to be". Never state it as a fact about a person.</li>
+    <li>Tell the maker of the item, and show their answer beside the label.</li>
+    <li>Never list or make searchable a fake that sexualizes a real person, or any that sexualizes a child. Send it to the people who handle such reports.</li>
+    <li>Do not inscribe a label. An inscription is permanent, and a label can turn out to be wrong.</li>
+  </ul>
+
   <h2 id="changelog">Changelog</h2>
   <ul>
-    <li><strong>2.4.0</strong> (2026-12-24): adds the <a href="#time">time selector</a> (<code>FragmentSelector</code> with <code>conformsTo</code> media fragments, <code>refinedBy</code> for the words said, and <code>moment</code> for one exact instant) for video and audio ends; adds <code>reactsTo</code> and <code>repliesTo</code> with their inverses; adds twelve <a href="#lineage">lineage</a> relationships, <code>clipsFrom</code>, <code>samples</code>, <code>usesAudioFrom</code>, <code>remixes</code>, <code>alters</code>, <code>recreates</code>, <code>continues</code>, <code>translates</code>, <code>summarizes</code>, <code>updates</code> and <code>reuploads</code> with their inverses, and the symmetric <code>sameItemAs</code>; lets <a href="#credit">a credit on the page</a> count as proof for five of them (<code>pageCredit</code>); and gives every relationship a <a href="#families">family</a>, <code>meaning</code>, <code>mechanics</code> or <code>lineage</code>. Existing bridges are unchanged. Backward compatible.</li>
+    <li><strong>2.4.0</strong> (2026-12-24): adds the <a href="#time">time selector</a> (<code>FragmentSelector</code> with <code>conformsTo</code> media fragments, <code>refinedBy</code> for the words said, and <code>moment</code> for one exact instant) for video and audio ends; adds <code>reactsTo</code> and <code>repliesTo</code> with their inverses; adds twelve <a href="#lineage">lineage</a> relationships, <code>clipsFrom</code>, <code>samples</code>, <code>usesAudioFrom</code>, <code>remixes</code>, <code>alters</code>, <code>recreates</code>, <code>continues</code>, <code>translates</code>, <code>summarizes</code>, <code>updates</code> and <code>reuploads</code> with their inverses, and the symmetric <code>sameItemAs</code>; lets <a href="#credit">a credit on the page</a> count as proof for five of them (<code>pageCredit</code>); and gives every relationship a <a href="#families">family</a>, <code>meaning</code>, <code>mechanics</code> or <code>lineage</code>. Adds <a href="#labels">content labels</a> (<code>ContentLabel</code>): signed claims about one item that others can back or dispute, with <code>appearsFake</code>, <code>verifiedAuthentic</code> and <code>satire</code>. Existing bridges are unchanged. Backward compatible.</li>
     <li><strong>2.3.1</strong> (2026-12-22): corrects which end of a <a href="#crosswalk">crosswalk</a> is broader. "<code>from</code> <code>broadMatch</code> <code>to</code>" means <code>to</code> is broader, and <code>narrowMatch</code> means <code>to</code> is narrower, as in SKOS. The text said the opposite while the terms mapped to the SKOS properties. A crosswalk written to the earlier text needs <code>broadMatch</code> and <code>narrowMatch</code> swapped.</li>
     <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
     <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>

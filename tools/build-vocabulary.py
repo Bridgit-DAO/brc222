@@ -15,10 +15,14 @@ its proofTemplate (the argument fields a bridger fills in and the
 checks a verifier runs), and bump "version" and "dateModified", then run this
 script. Nothing else on this site needs editing.
 
+Content labels are under "labels" (name, label, definition, IRI, followsCopies,
+optional mediaReview and kinds, and a basisTemplate).
+
 Written to:
   sites/www/schema.json   tools/schema.template.json + one JSON-LD term per name
   sites/www/index.html    between <!-- vocabulary:table:start --> and ...:end -->,
-                          and between <!-- vocabulary:proof-table:start --> and ...:end -->
+                          between <!-- vocabulary:proof-table:start --> and ...:end -->,
+                          and between <!-- vocabulary:label-table:start --> and ...:end -->
   docs/briefing-bridge-schema.md   between <!-- vocabulary:briefing-table:start --> and ...:end -->
 """
 
@@ -39,6 +43,7 @@ BRIEFING = ROOT / "docs/briefing-bridge-schema.md"
 START, END = "<!-- vocabulary:table:start -->", "<!-- vocabulary:table:end -->"
 P_START, P_END = "<!-- vocabulary:proof-table:start -->", "<!-- vocabulary:proof-table:end -->"
 B_START, B_END = "<!-- vocabulary:briefing-table:start -->", "<!-- vocabulary:briefing-table:end -->"
+L_START, L_END = "<!-- vocabulary:label-table:start -->", "<!-- vocabulary:label-table:end -->"
 PAIR_FIELDS = ("name", "label", "definition", "inverse", "inverseLabel", "inverseDefinition", "iri", "inverseIri")
 SYMMETRIC_FIELDS = ("name", "label", "definition", "iri")
 FAMILIES = ("meaning", "mechanics", "lineage")
@@ -107,6 +112,24 @@ def load_vocabulary() -> dict:
             if iri in iris:
                 raise SystemExit(f"vocabulary: IRI {iri} used by {iris[iri]!r} and {rel['name']!r}")
             iris[iri] = rel["name"]
+    for lab in vocab["labels"]:
+        if lab["name"] in (k["name"] for k in lab.get("kinds", [])):
+            raise SystemExit(f"vocabulary: label {lab['name']!r} has a kind with its own name")
+        if not isinstance(lab.get("followsCopies"), bool):
+            raise SystemExit(f"vocabulary: label {lab['name']!r} needs followsCopies, true or false")
+        basis = lab.get("basisTemplate") or {}
+        check_text_map(f"label {lab['name']!r} basisTemplate", basis.get("fields"))
+        checks = basis.get("verifierChecks")
+        if not isinstance(checks, list) or not checks or not all(isinstance(c, str) and c.strip() for c in checks):
+            raise SystemExit(f"vocabulary: label {lab['name']!r} basisTemplate needs a non-empty list 'verifierChecks'")
+        for item in (lab, *lab.get("kinds", [])):
+            for f in SYMMETRIC_FIELDS:
+                if not isinstance(item.get(f), str) or not item[f].strip():
+                    raise SystemExit(f"vocabulary: label {item.get('name', '?')!r} is missing {f!r}")
+            if norm(item["name"]) in seen or item["iri"] in iris:
+                raise SystemExit(f"vocabulary: label {item['name']!r} reuses a name or IRI")
+            seen[norm(item["name"])] = f"label {item['name']!r}"
+            iris[item["iri"]] = item["name"]
     return vocab
 
 
@@ -124,6 +147,11 @@ def build_schema(vocab: dict) -> str:
     for key in ctx:
         if key != "relationship" and list(ctx).count(key) != 1:
             raise SystemExit(f"schema: duplicate term {key!r}")
+    for lab in vocab["labels"]:
+        for item in (lab, *lab.get("kinds", [])):
+            if item["name"] in ctx:
+                raise SystemExit(f"schema: label {item['name']!r} is already a term")
+            ctx[item["name"]] = item["iri"]
     schema["@context"] = ctx
     schema["version"] = vocab["version"]
     schema["dateModified"] = vocab["dateModified"]
@@ -166,6 +194,25 @@ def build_proof_table(vocab: dict) -> str:
     )
 
 
+def build_label_table(vocab: dict) -> str:
+    esc = html.escape
+    rows = []
+    for lab in vocab["labels"]:
+        kinds = "<br>".join(f"<code>{esc(k['name'])}</code> ({esc(k['label'])}): {esc(k['definition'])}" for k in lab.get("kinds", [])) or "None"
+        exceptions = [k for k in lab.get("kinds", []) if k.get("followsCopies", lab["followsCopies"]) != lab["followsCopies"]]
+        follows = "Yes" if lab["followsCopies"] else "No"
+        if exceptions:
+            follows += ", except " + ", ".join(f"<code>{esc(k['name'])}</code>" for k in exceptions)
+        fields = "<br>".join(f"<code>{esc(k)}</code>: {esc(d)}" for k, d in lab["basisTemplate"]["fields"].items())
+        checks = "<br>".join(esc(c) for c in lab["basisTemplate"]["verifierChecks"])
+        rows.append(f"      <tr><td><code>{esc(lab['name'])}</code><br>{esc(lab['label'])}</td><td>{esc(lab['definition'])}</td><td>{kinds}</td><td>{fields}</td><td>{checks}</td><td>{follows}</td></tr>")
+    return (
+        f"{L_START}\n  <div class=\"table-wrap\">\n  <table>\n"
+        "    <thead><tr><th>Label</th><th>Definition</th><th>Kinds</th><th>Basis fields</th><th>What a verifier checks</th><th>Follows an unchanged copy</th></tr></thead>\n"
+        "    <tbody>\n" + "\n".join(rows) + "\n    </tbody>\n  </table>\n  </div>\n  " + L_END
+    )
+
+
 def build_briefing_table(vocab: dict) -> str:
     rows = ["| Canonical | Family | Inverse | Canonical form means | Maps to |", "|---|---|---|---|---|"]
     for rel in vocab["relationships"]:
@@ -195,7 +242,12 @@ def build_page(vocab: dict) -> str:
         raise SystemExit("index.html: expected exactly one vocabulary:proof-table marker pair")
     head, rest = page.split(P_START)
     _, tail = rest.split(P_END)
-    return head + build_proof_table(vocab) + tail
+    page = head + build_proof_table(vocab) + tail
+    if page.count(L_START) != 1 or page.count(L_END) != 1:
+        raise SystemExit("index.html: expected exactly one vocabulary:label-table marker pair")
+    head, rest = page.split(L_START)
+    _, tail = rest.split(L_END)
+    return head + build_label_table(vocab) + tail
 
 
 def main() -> int:
@@ -210,7 +262,7 @@ def main() -> int:
         path.write_text(text)
     entries = vocab["relationships"]
     names = sum(1 if r.get("symmetric") is True else 2 for r in entries)
-    print(f"vocabulary {vocab['version']}: {len(entries)} relationships, {names} names -> schema.json, index.html, briefing")
+    print(f"vocabulary {vocab['version']}: {len(entries)} relationships, {names} names, {len(vocab['labels'])} labels -> schema.json, index.html, briefing")
     return 0
 
 

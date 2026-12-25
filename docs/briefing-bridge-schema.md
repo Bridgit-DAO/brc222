@@ -136,6 +136,16 @@ Fetching the context from Python: brc222.org (behind Cloudflare) returns 403 to 
 
 Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, optional `identifier`, `label`). The link is a **required** `match`, read "`from` *match* `to`": `exactMatch`, `closeMatch`, `broadMatch` (`to` is broader), `narrowMatch` (`to` is narrower), `relatedMatch`. These are the SKOS mapping properties, in the SKOS direction (2.3.1 corrected this; earlier text had broad and narrow reversed). There is no default and no `direction`: swap the ends and a `broadMatch` becomes a `narrowMatch`; exact, close and related read the same either way.
 
+### Content labels: one end, not a bridge (2.4.0)
+
+`ContentLabel` is a signed claim about one item: `about` (one bridge end), `labelType` (`appearsFake`, `verifiedAuthentic` or `satire`), `fakeKind` with `appearsFake` (`deepfake`, `shallowFake`, `wrongStory`, `methodUnknown`), `explanation`, `basis`, `labeler`, `timestamp`, `signature`, and `responses` that back or dispute it. The list is `labels` in `vocabulary.json`. No registry stores labels yet.
+
+- The label is what people dispute. `alters` records only that one item is a changed copy of another. Evidence is an ordinary bridge from the label (`isSupportedBy`, `isRefutedBy`).
+- Never show an unbacked label on the item, never decide by vote count or by a detection tool, and word a fake as "appears to be".
+- `verifiedAuthentic` means an unaltered file and a named person who vouches for its source. It does not mean true or unstaged. A camera signature is one way to check the file. A missing one means nothing.
+- `satire` and `wrongStory` are about how one post presents itself, so they do not follow a copy.
+- Never make sexual fakes searchable, and never inscribe a label.
+
 ## 7. Where bridges live and how to use them
 
 | What | Where |
