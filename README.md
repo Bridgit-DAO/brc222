@@ -1,55 +1,126 @@
-# brc222.org
+# BRC-222
 
-Static site and vocabulary for **BRC-222**, the open JSON-LD format for bridges (`OrdinalBridge`, `CrosswalkBridge`) and content labels (`ContentLabel`).
+BRC-222 is an open format for **bridges**. A bridge is a typed link between two pieces of content, each pinned to an exact passage, image region or moment, that says how one relates to the other: "this claim *is qualified by* that later note". Anyone can write one, and anyone can check it.
 
-- The site: https://brc222.org (what a bridge is, for everyone)
-- The spec: https://brc222.org/spec/
-- New to bridges: the [bridge learning pad](https://desirableproperties.org/pads/learn/bridges)
-- For developers who read, write or show bridges: [`docs/briefing-bridge-schema.md`](docs/briefing-bridge-schema.md)
+The schema is JSON-LD. It describes the two ends of a bridge, the relationship between them, an optional proof of why that relationship holds, and the attestations of people or agents who checked it. It also covers matches between knowledge graphs (`CrosswalkBridge`) and labels on a single item (`ContentLabel`). A bridge can be inscribed on Bitcoin, but does not need to be.
 
-Harvested from Hostinger AI Builder (Sep 2026). See `docs/hostinger-harvest.md`.
+- **Home:** https://brc222.org
+- **Spec:** https://brc222.org/spec/
+- **Schema (JSON-LD context):** https://brc222.org/schema
+- **Vocabulary:** https://brc222.org/vocabulary.json
+- **New to bridges:** the [bridge learning pad](https://desirableproperties.org/pads/learn/bridges)
+- **Building something that reads, writes or shows bridges:** the [developer briefing](docs/briefing-bridge-schema.md)
 
-## Structure
-
-```
-sites/www/          # index.html, home.css, home.js (home page), relationships.js and schema.json (generated), vocabulary.json (source)
-sites/www/spec/     # index.html (the spec; its tables are generated), styled by styles.css
-tools/              # build-vocabulary.py, schema.template.json
-deploy/scripts/     # deploy-www.sh, apply-nginx-and-tls.sh
-deploy/nginx/       # HTTP bootstrap + HTTPS vhost
-```
-
-## Two pages, one address
-
-The spec was the home page until December 2026. It is now at `/spec/`, and an old link into it (`https://brc222.org/#proof`) opens the same place there: the home page sends any `#` it does not have itself to `/spec/`. So a section on the home page must not reuse an `id` from the spec.
-
-The six example pairs on the home page are in `sites/www/home.js` (`EX`). The first is also written into `index.html`, for a visit without JavaScript, so change both. Read each quote on its own page before you change it.
-
-## How a change goes live
-
-1. Open a pull request into `staging`. When it is merged, https://staging.brc222.org updates by itself within a few minutes.
-2. Open a release: a `release/<date>` branch at the staged commit, with a pull request into `main`. The owner merges it with "Create a merge commit".
-3. Production deploys `main` by itself once staging has served the same files. A commit made straight on `main` waits for the next release.
-
-`deploy-www.sh` and `deploy/scripts/` publish to a retired copy, so they succeed without changing the public site. Operator notes are kept privately.
-
-Check what is live: `curl -s https://brc222.org/vocabulary.json | grep -m1 '"version"'`
+This repository holds the vocabulary, the schema and the brc222.org site.
 
 ## Relationship vocabulary
 
-`sites/www/vocabulary.json` (published at https://brc222.org/vocabulary.json) is the single source of truth for bridge relationships. It also lists the content labels. Each relationship is an **inverse pair** (`isSupportedBy` / `supports`) or symmetric (`contradicts`, `sameItemAs`); "A isSupportedBy B" and "B supports A" are the same bridge, stored once in the canonical form (the entry's `name`). There is no direction field.
+[`sites/www/vocabulary.json`](sites/www/vocabulary.json) is the single source of truth for bridge relationships. Each one is either:
 
-`schema.json`, `relationships.js`, the tables on the spec page and the table in `docs/briefing-bridge-schema.md` are **generated** from it. Don't edit them by hand.
+- **an inverse pair**, such as `isSupportedBy` / `supports`. "A isSupportedBy B" and "B supports A" are the same bridge, seen from opposite ends. It is stored once, in the canonical form (the entry's `name`); or
+- **symmetric**, such as `contradicts`, which reads the same from either end.
+
+There is no direction field: the relationship's name and the order of the two ends already say it.
+
+Relationships come in three families:
+
+| Family | What it says | Examples |
+|---|---|---|
+| `meaning` | How one passage bears on the other | `isSupportedBy`, `isRefutedBy`, `contradicts` |
+| `mechanics` | What one item does with the other | `cites`, `reactsTo`, `repliesTo` |
+| `lineage` | Where an item came from | `clipsFrom`, `translates`, `updates` |
+
+The [spec](https://brc222.org/spec/#relationships) lists and defines them all. The same file also lists the content labels.
+
+### An example
+
+A 2013 study's best-known number, and its authors' later note on what the number means:
+
+```json
+{
+  "@context": "https://brc222.org/schema",
+  "@type": "OrdinalBridge",
+  "@id": "https://example.org/bridges/1",
+  "from": {
+    "@type": "WebPage",
+    "@id": "https://www.oxfordmartin.ox.ac.uk/downloads/academic/future-of-employment.pdf",
+    "content": {
+      "@type": "TextQuoteSelector",
+      "exact": "According to our estimates, about 47 percent of total US employment is at risk."
+    }
+  },
+  "to": {
+    "@type": "WebPage",
+    "@id": "https://www.oxfordmartin.ox.ac.uk/blog/automation-and-the-future-of-work-understanding-the-numbers",
+    "content": {
+      "@type": "TextQuoteSelector",
+      "exact": "Our study wasn’t even a prediction."
+    }
+  },
+  "relationship": "isQualifiedBy",
+  "explanation": "The estimate stands, but not as the forecast it is often taken for. It says which jobs technology could do, not how many will go or when."
+}
+```
+
+Swap `from` and `to`, write `qualifies`, and it is the same bridge. A maker can add a [`proof`](https://brc222.org/spec/#proof) with the argument for the relationship; this example leaves it out.
+
+## Proposing a relationship
+
+Anyone can propose one, or a change to one.
+
+- **To discuss an idea first**, [open an issue](https://github.com/Bridgit-DAO/brc222/issues/new). Give the name and its inverse, a one-sentence definition of each, two real passages it would connect, and why no existing relationship fits.
+- **If you have the entry ready**, open a pull request into `staging` that follows the steps below.
 
 ### Adding a relationship
 
-1. Add an entry to `sites/www/vocabulary.json`: `name` (canonical), `family` (`meaning`: how one passage bears on the other; `mechanics`: what one item does with the other; `lineage`: where an item came from), `inverse`, `label`/`inverseLabel`, both definitions, both IRIs (use a [CiTO](http://purl.org/spar/cito/) IRI when the meaning matches, otherwise `https://brc222.org/schema#<name>`), `aliases` / `inverseAliases` for alternative spellings accepted on input, optionally `liveEnds` (`["target"]`, `["source"]` or both: the canonical-form ends that may be a live region anchor; leave it out when every region end must be a snapshot), optionally `"pageCredit": true` (a credit on the page counts as proof; the proof template then needs a `credit` field), and a `proofTemplate` (`fields`: the argument a bridge maker fills in, each answerable from the two passages and their dates, or from a credit on the page; `verifierChecks`: what a verifier tests). Bump `version` and `dateModified`.
-   A relationship that reads the same from either end (like `contradicts`) is **symmetric**: give it `"symmetric": true` and only `name`, `family`, `label`, `definition`, `iri` and `aliases`. It is its own inverse and has no inverse fields.
-2. `python3 tools/build-vocabulary.py` (it refuses duplicate names, alias collisions and reused IRIs). `--check` verifies the generated files are current.
-   Content labels are the `labels` list in the same file (`name`, `label`, `definition`, `iri`, `followsCopies`, `basisTemplate`, optionally `kinds` and `mediaReview`); the same script checks and publishes them.
-3. Commit, then follow "How a change goes live".
-4. Pull the new file into the consumers, which vendor a copy and need no code change:
-   - Bridge Registry: `bash scripts/sync-vocabulary.sh`
-   - Canopi: `node scripts/sync-bridge-vocabulary.mjs`
+1. Add an entry to `sites/www/vocabulary.json`, using a similar one as a model:
 
-Test a relationship before committing it by adding the entry to a scratch copy of the repo.
+   | Field | What goes in it |
+   |---|---|
+   | `name`, `inverse` | The canonical name and its inverse |
+   | `family` | `meaning`, `mechanics` or `lineage` |
+   | `label`, `inverseLabel` | How each reads in a sentence |
+   | `definition`, `inverseDefinition` | One or two sentences each |
+   | `iri`, `inverseIri` | A [CiTO](http://purl.org/spar/cito/) IRI when the meaning matches, otherwise `https://brc222.org/schema#<name>` |
+   | `aliases`, `inverseAliases` | Other spellings accepted on input |
+   | `proofTemplate` | `fields`: the argument a bridge maker fills in, each answerable from the two passages and their dates, or from a credit on the page. `verifierChecks`: what a verifier tests |
+   | `liveEnds` (optional) | `["target"]`, `["source"]` or both: the ends, in the canonical form, that may be a live region anchor. Leave it out when every region end must be a snapshot |
+   | `pageCredit` (optional) | `true` when a credit on the page counts as proof. The proof template then needs a `credit` field |
+
+   For a **symmetric** relationship, set `"symmetric": true` and leave out every `inverse…` field.
+
+2. Bump `version` and `dateModified` at the top of the file.
+3. Run `python3 tools/build-vocabulary.py`. It needs only Python 3, and refuses duplicate names, alias collisions and reused IRIs. It writes `schema.json`, `relationships.js`, the tables on the spec page and the table in the developer briefing, so don't edit those by hand.
+4. Run `python3 tools/build-vocabulary.py --check`, commit the generated files with your entry, and open the pull request.
+
+Content labels are the `labels` list in the same file, and the same script checks and publishes them.
+
+Projects that use the vocabulary keep their own copy, so a new relationship works in them only after they sync. Maintainers run `bash scripts/sync-vocabulary.sh` in Bridge Registry and `node scripts/sync-bridge-vocabulary.mjs` in Canopi.
+
+## How a change goes live
+
+1. A pull request is merged into `staging`, and https://staging.brc222.org updates by itself within a few minutes.
+2. A maintainer opens a release: a `release/<date>` branch at the staged commit, with a pull request into `main`. The owner merges it with "Create a merge commit".
+3. Production deploys `main` by itself once staging has served the same files.
+
+To see which version is live: `curl -s https://brc222.org/vocabulary.json | grep -m1 '"version"'`
+
+`deploy-www.sh` and `deploy/scripts/` publish to a retired copy, not to the public site.
+
+## What is where
+
+```
+sites/www/          the site: home page, vocabulary.json (source), schema.json (generated)
+sites/www/spec/     the spec page
+tools/              build-vocabulary.py and the schema template
+docs/               developer briefing, site notes, history
+deploy/             server configuration
+```
+
+Editing the site's pages? Read the [site notes](docs/site-notes.md) first.
+
+## Licence
+
+Everything in this repository, including the schema, the vocabulary and the scripts, is released under [CC0 1.0](LICENSE): use it for anything. The one exception is the fonts in `sites/www/fonts/`, which keep their own licences, beside them.
+
+By opening a pull request, you agree to release your contribution under CC0 too.
