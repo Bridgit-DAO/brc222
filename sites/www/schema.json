@@ -41,6 +41,12 @@
     "isExtendedBy": "http://purl.org/spar/cito/isExtendedBy",
     "isMemberOf": "https://brc222.org/schema#isMemberOf",
     "hasMember": "https://brc222.org/schema#hasMember",
+    "reactsTo": "https://brc222.org/schema#reactsTo",
+    "hasReactionFrom": "https://brc222.org/schema#hasReactionFrom",
+    "repliesTo": "http://purl.org/spar/cito/repliesTo",
+    "hasReplyFrom": "http://purl.org/spar/cito/hasReplyFrom",
+    "clipsFrom": "http://purl.org/spar/cito/includesExcerptFrom",
+    "isClippedBy": "http://purl.org/spar/cito/providesExcerptFor",
     "match": {
       "@id": "https://brc222.org/schema#match",
       "@type": "@vocab"
