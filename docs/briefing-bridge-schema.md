@@ -35,12 +35,12 @@ There are two kinds:
 - `from` is the **claim** (or the thing being described); `to` is the related material. `@type` of an end may be `WebPage`, `Video`, `Image`, `Audio`, `DigitalArtifact`, `Inscription`, `Sat` or `Claim`.
 - **Part of a video or recording (2.4.0):** normally the whole video (no `content`) or a segment. For a segment, `content` is `{ "@type": "FragmentSelector", "conformsTo": "http://www.w3.org/TR/media-frags/", "value": "t=754,790", "refinedBy": { "@type": "TextQuoteSelector", "exact": "words said there" } }`, and the end's `@id` is the video's address with no time in it. One exact moment is `"value": "t=754.5", "moment": true`: the media fragment standard has no single instant (`t=754,754` is an error and `t=754` runs to the end), so never write `t=start` without `moment`, and always give a segment its end. Identity is the video plus start and end, the same three things the registry's and Canopi's `video` anchors (`videoId`, `timestampRange`) already hash; a moment has no end, which is how those anchors store a start on its own.
 - `@id` of the bridge is the inscription if there is one, otherwise any stable IRI.
-- `inscriptionId` (2.2.0, optional): the inscription `<txid>i<n>` that holds the bridge. The inscription body is the bridge's JSON-LD (`application/ld+json`, one `OrdinalBridge` or a `@graph`), without its own `@id`; it is that bridge when it has the same two ends (URL + selector) and the same canonical relationship. Registries show a claimed inscription as **asserted** until they have **proven** it from chain data; only a proven one becomes `@id`. See https://brc222.org/#inscribed.
+- `inscriptionId` (2.2.0, optional): the inscription `<txid>i<n>` that holds the bridge. The inscription body is the bridge's JSON-LD (`application/ld+json`, one `OrdinalBridge` or a `@graph`), without its own `@id`; it is that bridge when it has the same two ends (URL + selector) and the same canonical relationship. Registries show a claimed inscription as **asserted** until they have **proven** it from chain data; only a proven one becomes `@id`. See https://brc222.org/spec/#inscribed.
 - **There is no `direction` field.** Version 2.0.0 removed it. If you find code that sends or expects one, it predates 2.0.0.
 
 ### Proof of relationship (2.2.0)
 
-A bridge may carry an optional `proof`, supplied by its maker, that shows why the relationship holds. It has three parts: an **anchor proof** for each end (`exactSha256` of the quote, `retrievedAt`, and a `snapshot`, Wayback Machine first and the Overweb's snapshot service as fallback); a **relationship argument** that fills in the relationship's `proofTemplate` from `vocabulary.json` (every field answerable from the two passages and their dates alone, named by role so it survives the canonical swap); and a **BIP-322 signature** by the maker's Bitcoin address over the RFC 8785 canonical JSON of the bridge minus `@id`, `validation` and `proof.signature`. Verifiers check the hashes, then test each field with the template's `verifierChecks`; a pass becomes a `validation` entry, a failure a dispute naming the field. Full shape: https://brc222.org/#proof. Canopi and the registry should store `proof` as given and return it in the JSON-LD form.
+A bridge may carry an optional `proof`, supplied by its maker, that shows why the relationship holds. It has three parts: an **anchor proof** for each end (`exactSha256` of the quote, `retrievedAt`, and a `snapshot`, Wayback Machine first and the Overweb's snapshot service as fallback); a **relationship argument** that fills in the relationship's `proofTemplate` from `vocabulary.json` (every field answerable from the two passages and their dates alone, named by role so it survives the canonical swap); and a **BIP-322 signature** by the maker's Bitcoin address over the RFC 8785 canonical JSON of the bridge minus `@id`, `validation` and `proof.signature`. Verifiers check the hashes, then test each field with the template's `verifierChecks`; a pass becomes a `validation` entry, a failure a dispute naming the field. Full shape: https://brc222.org/spec/#proof. Canopi and the registry should store `proof` as given and return it in the JSON-LD form.
 
 ## 3. Relationships: inverse pairs
 
@@ -74,7 +74,7 @@ Every relationship is an **inverse pair**, or is **symmetric** (its own inverse,
 | `sameItemAs` | lineage | *(symmetric)* | The source and the target are the same item in two places, such as a joint post on two channels or one episode on two services. It does not say which came first. It reads the same from either end. | BRC-222 |
 <!-- vocabulary:briefing-table:end -->
 
-Read each as "`from` *relationship* `to`". Full definitions for both forms: https://brc222.org/#relationships.
+Read each as "`from` *relationship* `to`". Full definitions for both forms: https://brc222.org/spec/#relationships.
 
 **Why these and not others.** A relationship is in the list only if a verifier can judge it **from the two anchored passages and their dates alone**, or, for the five marked `pageCredit`, from a credit on the page. The set escalates on two axes. Positive: `supports` gives evidence for; `corroborates` adds that the evidence is *independent*; `confirms` adds that it is *conclusive* (a primary record, a replication, a decisive check). Negative: `contradicts` says two passages conflict without saying who is right; `refutes` says one is false, with evidence. Independence and conclusiveness are different things: one primary record can confirm without being independent corroboration, and two blogs can corroborate each other without confirming anything. `qualifies` says the target holds, but not as broadly as stated.
 
@@ -151,7 +151,7 @@ Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, opti
 
 | What | Where |
 |---|---|
-| Spec page and definitions | https://brc222.org |
+| Spec page and definitions | https://brc222.org/spec/ |
 | JSON-LD context | https://brc222.org/schema (also `/schema.json`) |
 | Vocabulary (source of truth) | https://brc222.org/vocabulary.json |
 | Bridge Registry (open, public API; writes need a token) | https://registry.brc222.org/api/v1/ (canonical since 15 Nov 2026; registry.theoverweb.org serves the same database during the transition, then becomes the Overweb verified registry) |
@@ -191,4 +191,4 @@ Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, opti
 - Vocabulary: https://brc222.org/vocabulary.json
 - Repos: `Bridgit-DAO/brc222` (spec and generator), `Bridgit-DAO/bridge-registry` (registry), `Bridgit-DAO/canopi` (bridge creation)
 - CiTO: http://purl.org/spar/cito/ · SKOS mapping properties: https://www.w3.org/TR/skos-reference/#mapping
-- Changelog: https://brc222.org/#changelog
+- Changelog: https://brc222.org/spec/#changelog

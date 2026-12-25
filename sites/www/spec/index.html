@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BRC-222 spec: the JSON-LD schema | brc222.org</title>
+  <meta name="description" content="BRC-222 JSON-LD schema for OrdinalBridge: typed, verifiable relationships between web content and Bitcoin ordinals.">
+  <link rel="canonical" href="https://brc222.org/spec/">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="alternate" type="application/ld+json" href="/schema.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">brc222</a>
+    <nav aria-label="Primary">
+      <a href="https://brc222.org/bridges">Bridges</a>
+      <a href="https://brc222.org/styles">Styles</a>
+      <a href="https://desirableproperties.org/pads/learn/bridges">Learn</a>
+      <a href="/spec/" aria-current="page">Spec</a>
+      <a href="/schema.json">JSON</a>
+    </nav>
+  </header>
+
+  <main id="main">
+<style>
+  .brc-schema {
+    font-family: 'Segoe UI', sans-serif;
+    background: #fdfdfd;
+    color: #333;
+    max-width: 900px;
+    margin: 2em auto;
+    padding: 2em;
+    font-size: 16px;
+    line-height: 1.6;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+  }
+  .brc-schema h1, .brc-schema h2, .brc-schema h3 {
+    color: #1a1a1a;
+    margin-top: 1.5em;
+  }
+  .brc-schema pre {
+    background: #f4f4f4;
+    padding: 1em;
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  .brc-schema code {
+    overflow-wrap: anywhere;
+    background: #eef;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .brc-schema pre code { overflow-wrap: normal; }
+  .brc-schema ul, .brc-schema li {
+    margin-left: 1.2em;
+  }
+  .brc-schema a {
+    color: #065dd8;
+  }
+  .brc-schema .table-wrap {
+    overflow-x: auto;
+  }
+  .brc-schema table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+  }
+  .brc-schema th, .brc-schema td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5em 0.75em;
+    border-bottom: 1px solid #e3e3e3;
+  }
+  .brc-schema th {
+    background: #f4f4f4;
+  }
+  .brc-schema .note {
+    font-size: 0.9em;
+    color: #555;
+  }
+</style>
+
+<div class="brc-schema">
+  <h1>BRC-222 JSON-LD Schema</h1>
+  <p><strong>New to bridges?</strong> Start with <a href="https://desirableproperties.org/pads/learn/bridges">the bridge learning pad</a>: the idea in pictures, questions to check yourself, and practice.</p>
+  <p><strong>See real ones:</strong> browse <a href="https://brc222.org/bridges">the bridges in the open registry</a>, or look at <a href="https://brc222.org/styles">the nine ways a bridge can be drawn</a>. Machines can read the same registry from <a href="https://registry.brc222.org/api/v1/bridges">its API</a>.</p>
+  <p><strong>Schema URL:</strong> <code>https://brc222.org/schema</code></p>
+  <p>This document defines the JSON-LD schema for BRC-222 bridges, a decentralized format for linking digital content across platforms and blockchains with semantic relationships.</p>
+  <p>BRC-222 defines two kinds of bridge:</p>
+  <ul>
+    <li><strong>Content bridges</strong> (<code>OrdinalBridge</code>) link a passage or region in one piece of content to another, with a typed <a href="#relationships">relationship</a>.</li>
+    <li><strong>Crosswalk bridges</strong> (<code>CrosswalkBridge</code>) link a node in one knowledge graph to the matching node in another, so the two graphs can be traversed as one map. See <a href="#crosswalk">Crosswalk Bridges</a>.</li>
+  </ul>
+  <p class="note">Version 2.4.0 (2026-12-24). New: <a href="#families">bridges for what one item does with another</a> (reacts to, replies to), <a href="#lineage">for where an item came from</a> (clips from, samples, remixes, translates and eight more), <a href="#credit">credits that count as proof</a>, <a href="#labels">content labels</a> (appears to be fake, verified authentic, satire, made with AI, withdrawn by its maker), and ends that are a <a href="#time">segment or an exact moment</a> of a video or recording. See the <a href="#changelog">changelog</a>.</p>
+
+  <h2>@context</h2>
+  <pre><code>"@context": "https://brc222.org/schema"</code></pre>
+  <p>Defines the schema namespace for BRC-222 compliant objects. Machine-readable context: <a href="/schema.json">/schema.json</a>.</p>
+
+  <h2>Root Object</h2>
+  <pre><code>{
+  "@type": "OrdinalBridge",
+  "@id": "bitcoin:inscription:[inscriptionId]",
+  "from": { ... },
+  "to": { ... },
+  "relationship": "cites",
+  "explanation": "...",
+  "proof": { ... },
+  "validation": [ ... ]
+}</code></pre>
+
+  <h3>Fields:</h3>
+  <ul>
+    <li><code>@type</code> (string): Fixed value "OrdinalBridge"</li>
+    <li><code>@id</code> (string): Unique identifier. For an inscribed bridge this is the inscription (e.g., <code>bitcoin:inscription:abc123</code>), assigned at the time of inscription. Inscription is optional; a bridge that is not inscribed uses any stable IRI, such as its registry URL.</li>
+    <li><code>inscriptionId</code> (string, optional, 2.2.0): The Bitcoin inscription that holds this bridge, <code>&lt;txid&gt;i&lt;index&gt;</code> (64 lower-case hex characters, <code>i</code>, a decimal index). When present, <code>@id</code> is <code>bitcoin:inscription:&lt;inscriptionId&gt;</code>. See <a href="#inscribed">Inscribed bridges</a>.</li>
+    <li><code>from</code> (object): Describes the source artifact</li>
+    <li><code>to</code> (object): Describes the target artifact</li>
+    <li><code>relationship</code> (string): Semantic link type, one of the names in the <a href="#relationships">relationship table</a>, either form of a pair. Expands to an IRI, using <a href="http://purl.org/spar/cito/" target="_blank" rel="noopener noreferrer">CiTO</a> where its meaning matches.</li>
+    <li><code>explanation</code> (string): Human-readable explanation</li>
+    <li><code>proof</code> (object, optional): The bridge maker's <a href="#proof">proof of relationship</a>: why the relationship holds, in a form a verifier can check.</li>
+    <li><code>validation</code> (array): List of third-party attestations</li>
+  </ul>
+
+  <h2 id="relationships">Relationship Types</h2>
+  <p>Every relationship comes as an <strong>inverse pair</strong>, or is <strong>symmetric</strong> (its own inverse, because it reads the same from either end). "A <code>isSupportedBy</code> B" and "B <code>supports</code> A" are the same bridge, written from opposite ends, so a bridge can be constructed from either end. There is no direction field. A bridge is stored and published in its <strong>canonical form</strong>, the first column, with the claim (or the thing being described) as <code>from</code>; an input in the inverse form is turned around. Each page then shows the bridge in its own voice: "supported by B" on the claim, "supports A" on the evidence.</p>
+  <p>Every relationship can be judged from the two anchored passages and their dates, and for five of them from <a href="#credit">a credit on the page</a>; that is what verifiers attest to. The relationships escalate: <code>supports</code> gives evidence for, <code>corroborates</code> adds that the evidence is independent; <code>contradicts</code> says two passages conflict without saying who is right, <code>refutes</code> says one is false, with evidence.</p>
+  <h3 id="families">Meaning, mechanics and lineage</h3>
+  <p>Relationships come in three families. <strong>Meaning</strong> says how one passage bears on the truth, scope or idea of the other: <code>supports</code>, <code>contradicts</code>, <code>extends</code>. <strong>Mechanics</strong> says what one item does with the other, whatever it thinks of it: a video <code>reactsTo</code> another, a post <code>repliesTo</code> another, an article <code>cites</code> a study. <strong>Lineage</strong> says where an item came from: a short <code>clipsFrom</code> a longer talk, a song <code>samples</code> another, a dub <code>translates</code> the original. None of these is tied to one platform; a letter to the editor replies, and a blog post that quotes a paragraph and responds to it reacts.</p>
+  <p>A bridge carries one relationship. When a reaction also takes a position, make two bridges, one for each: "B <code>reactsTo</code> A" and "B <code>contradicts</code> A". Anchor each one where it holds, so the reaction can span a whole segment while the contradiction points at one sentence. They are verified apart, and one can stand when the other fails. An app may offer both in one step and show them together.</p>
+  <p>Between the same two ends, use the most specific mechanics relationship that holds: <code>repliesTo</code> when it answers the maker, else <code>reactsTo</code> when it responds, else <code>cites</code> when it only points. Lineage bridges stand beside these: a reaction video that plays a clip both <code>reactsTo</code> and <code>clipsFrom</code> it, often with different ends. A chain of reactions needs no relationship of its own: follow them from one item to the next.</p>
+  <p>These families are for bridges between passages. A <a href="#crosswalk">crosswalk bridge</a> is a different kind of bridge: it matches entries in two knowledge graphs, and has no family.</p>
+  <h3 id="lineage">Which lineage relationship?</h3>
+  <p>Take the first line that fits what the later item did with the earlier one:</p>
+  <ul>
+    <li><strong>Copied all of it, unchanged:</strong> <code>reuploads</code> when someone else posted it later, even with a new title or thumbnail. <code>sameItemAs</code> when it is one item in two places, or the dates do not settle who was first.</li>
+    <li><strong>Showed a piece of it as itself:</strong> <code>clipsFrom</code>. Parts may be cut out, and the proof says what.</li>
+    <li><strong>Changed what it shows or what someone says in it:</strong> <code>alters</code>. This needs an original to point to. A fake made from nothing has none, so bridge it to the evidence with <code>isRefutedBy</code>.</li>
+    <li><strong>Made something new with its sound or picture:</strong> <code>samples</code> for a slice built into a new recording, <code>usesAudioFrom</code> for its sound playing under other content, <code>remixes</code> for a new version of the whole.</li>
+    <li><strong>Made it again without using the recording:</strong> <code>recreates</code>, for a cover song, a remake or an animation drawn again.</li>
+    <li><strong>Gave the same content another way:</strong> <code>translates</code> for the same words in another language or form, <code>summarizes</code> for a shorter retelling.</li>
+    <li><strong>Came next:</strong> <code>continues</code> for the next part, <code>updates</code> for a newer version that takes its place.</li>
+  </ul>
+  <p>A lineage bridge says what happened, never whether it was allowed or honest.</p>
+  <h3 id="credit">When a credit counts as proof</h3>
+  <p>Words alone often cannot show that a beat, a tune or a picture was used. So for <code>samples</code>, <code>usesAudioFrom</code>, <code>remixes</code>, <code>alters</code> and <code>recreates</code>, <strong>a credit on the page counts as proof of the use</strong>. In the vocabulary these have <code>"pageCredit": true</code>.</p>
+  <ul>
+    <li><strong>What counts:</strong> a credit, by the maker or the platform, on the page of the item that did the using, and it names or links to the item used. A song title in the description counts, and so does the platform's own label for the sound.</li>
+    <li><strong>What does not:</strong> a comment by someone else, a tag that names no item, or a claim on the page of the item that was used.</li>
+    <li><strong>With no credit:</strong> a person has to look at or listen to both, and says so in the attestation. A verifier that reads only words cannot attest to it.</li>
+    <li><strong>What it leaves open:</strong> a credit shows that the item was used, not that it was allowed. For <code>alters</code> it shows only which item is the original; what was changed still has to be seen in the two passages. A credit that the passages contradict is not proof.</li>
+  </ul>
+  <!-- vocabulary:table:start -->
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Canonical</th><th>Family</th><th>Definition</th><th>Inverse</th><th>Definition of the inverse</th><th>Live end</th></tr></thead>
+    <tbody>
+      <tr><td><code>cites</code></td><td>Mechanics</td><td>The source quotes or references the target.</td><td><code>isCitedBy</code></td><td>The source is quoted or referenced by the target.</td><td><code>to</code></td></tr>
+      <tr><td><code>isSupportedBy</code></td><td>Meaning</td><td>The target gives evidence or argument in favour of the source, which is typically a claim. The target need not be independent of it.</td><td><code>supports</code></td><td>The source gives evidence or argument in favour of the target. The source need not be independent of it.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isCorroboratedBy</code></td><td>Meaning</td><td>The target independently confirms the source: a separate account, dataset or investigation reaching the same result.</td><td><code>corroborates</code></td><td>The source independently confirms the target: a separate account, dataset or investigation reaching the same result.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isConfirmedBy</code></td><td>Meaning</td><td>The target settles the source as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td><code>confirms</code></td><td>The source settles the target as true: a primary record, a replication or a decisive check. It is conclusive, which supports and corroborates are not.</td><td>Snapshot only</td></tr>
+      <tr><td><code>contradicts</code></td><td>Meaning</td><td>The source and the target are in tension, or inconsistent with each other. It does not say which of the two is right. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td><td>Snapshot only</td></tr>
+      <tr><td><code>isRefutedBy</code></td><td>Meaning</td><td>The target shows the source to be false, with evidence.</td><td><code>refutes</code></td><td>The source shows the target to be false, with evidence.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isQualifiedBy</code></td><td>Meaning</td><td>The target limits, conditions or distinguishes the source: it holds, but not as broadly or as simply as stated.</td><td><code>qualifies</code></td><td>The source limits, conditions or distinguishes the target: it holds, but not as broadly or as simply as stated.</td><td>Snapshot only</td></tr>
+      <tr><td><code>extends</code></td><td>Meaning</td><td>The source builds on the target, taking its idea, method or finding further.</td><td><code>isExtendedBy</code></td><td>The source&#x27;s idea, method or finding is taken further by the target.</td><td>Snapshot only</td></tr>
+      <tr><td><code>isMemberOf</code></td><td>Mechanics</td><td>The source belongs to the collection, series, set or group the target describes.</td><td><code>hasMember</code></td><td>The source is a collection, series, set or group that includes the target.</td><td><code>to</code></td></tr>
+      <tr><td><code>reactsTo</code></td><td>Mechanics</td><td>The source plays, shows or quotes the target and responds to it. It does not say whether the source agrees.</td><td><code>hasReactionFrom</code></td><td>The source is played, shown or quoted by the target, which responds to it. It does not say whether the target agrees.</td><td>Snapshot only</td></tr>
+      <tr><td><code>repliesTo</code></td><td>Mechanics</td><td>The source answers the target: it speaks to the target&#x27;s maker, or answers what the target asked or said about the source&#x27;s maker.</td><td><code>hasReplyFrom</code></td><td>The source is answered by the target, which speaks to the source&#x27;s maker or answers what the source asked or said about the target&#x27;s maker.</td><td>Snapshot only</td></tr>
+      <tr><td><code>clipsFrom</code></td><td>Lineage</td><td>The source shows a piece of the target as itself: footage, sound, an image or text copied from it, cut or uncut.</td><td><code>isClippedBy</code></td><td>The target shows a piece of the source as itself: footage, sound, an image or text copied from it, cut or uncut.</td><td>Snapshot only</td></tr>
+      <tr><td><code>samples</code></td><td>Lineage</td><td>The source builds a slice of the target&#x27;s own recording into a new recording.</td><td><code>isSampledBy</code></td><td>A slice of the source&#x27;s own recording is built into the target, a new recording.</td><td>Snapshot only</td></tr>
+      <tr><td><code>usesAudioFrom</code></td><td>Lineage</td><td>The source plays the target&#x27;s sound, such as a song, a voice or a track, under or with content of its own.</td><td><code>audioUsedBy</code></td><td>The target plays the source&#x27;s sound under or with content of its own.</td><td>Snapshot only</td></tr>
+      <tr><td><code>remixes</code></td><td>Lineage</td><td>The source is a new version of the target as a whole, made from the target&#x27;s own sound, picture or text.</td><td><code>isRemixedBy</code></td><td>The target is a new version of the source as a whole, made from the source&#x27;s own sound, picture or text.</td><td>Snapshot only</td></tr>
+      <tr><td><code>alters</code></td><td>Lineage</td><td>The source takes the target and changes what it shows, or what someone says or does in it. It does not say why, or whether viewers were told.</td><td><code>isAlteredBy</code></td><td>The target takes the source and changes what it shows, or what someone says or does in it. It does not say why, or whether viewers were told.</td><td>Snapshot only</td></tr>
+      <tr><td><code>recreates</code></td><td>Lineage</td><td>The source makes the target again: it copies the work, but not the recording or file itself.</td><td><code>isRecreatedBy</code></td><td>The target makes the source again: it copies the work, but not the recording or file itself.</td><td>Snapshot only</td></tr>
+      <tr><td><code>continues</code></td><td>Lineage</td><td>The source is the next part of the target: it picks up where the target stopped.</td><td><code>isContinuedBy</code></td><td>The target is the next part of the source: it picks up where the source stopped.</td><td>Snapshot only</td></tr>
+      <tr><td><code>translates</code></td><td>Lineage</td><td>The source gives the same words as the target in another language or form: a dub, subtitles, a transcript.</td><td><code>isTranslatedBy</code></td><td>The target gives the same words as the source in another language or form: a dub, subtitles, a transcript.</td><td>Snapshot only</td></tr>
+      <tr><td><code>summarizes</code></td><td>Lineage</td><td>The source retells the target in shorter form, in its own words.</td><td><code>isSummarizedBy</code></td><td>The target retells the source in shorter form, in its own words.</td><td>Snapshot only</td></tr>
+      <tr><td><code>updates</code></td><td>Lineage</td><td>The source is a newer version of the target, meant to take its place.</td><td><code>isUpdatedBy</code></td><td>The target is a newer version of the source, meant to take its place.</td><td>Snapshot only</td></tr>
+      <tr><td><code>reuploads</code></td><td>Lineage</td><td>The source is a later copy of the whole target, posted by someone else, even with a new title or thumbnail. It does not say whether they had permission.</td><td><code>isReuploadedBy</code></td><td>The target is a later copy of the whole source, posted by someone else, even with a new title or thumbnail. It does not say whether they had permission.</td><td>Snapshot only</td></tr>
+      <tr><td><code>sameItemAs</code></td><td>Lineage</td><td>The source and the target are the same item in two places, such as a joint post on two channels or one episode on two services. It does not say which came first. It reads the same from either end.</td><td colspan="2"><em>Symmetric: its own inverse, the same from either end.</em></td><td>Snapshot only</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <!-- vocabulary:table:end -->
+
+  <h2>from / to Object Structure</h2>
+  <pre><code>{
+  "@type": "WebPage" | "Video" | "Image" | "Audio" | "DigitalArtifact" | "Inscription" | "Sat" | "Claim",
+  "@id": "https://example.com" | "bitcoin:inscription:xyz",
+  "blockchain": "bitcoin" | "ethereum" | "polygon" | "dogecoin",
+  "content": {
+    "@type": "TextQuoteSelector",
+    "exact": "The quoted content",
+    "prefix": "text before",
+    "suffix": "text after"
+  } | <a href="#time">time selector</a> | <a href="#regions">region selector</a>,
+  "metadata": {
+    "title": "Optional title",
+    "author": "Author or creator",
+    "datePublished": "ISO 8601 date"
+  }
+}</code></pre>
+
+  <h3>Notes:</h3>
+  <ul>
+    <li><code>@type</code> defines content type</li>
+    <li><code>@id</code> is the unique URL or blockchain reference</li>
+    <li><code>blockchain</code> identifies the chain the content resides on</li>
+    <li><code>content</code> supports sub-targeting within a resource: a quote (<code>TextQuoteSelector</code>), a <a href="#time">segment or moment</a> of a video or recording, or a <a href="#regions">region</a></li>
+    <li><code>metadata</code> provides optional contextual descriptors</li>
+  </ul>
+
+  <h2>TextQuoteSelector</h2>
+  <pre><code>{
+  "@type": "TextQuoteSelector",
+  "exact": "Selected text",
+  "prefix": "Before text",
+  "suffix": "After text"
+}</code></pre>
+  <p>Supports precise text selection and resilience to minor text changes.</p>
+
+  <h2 id="time">Time Selector (video and audio)</h2>
+  <p>A bridge end is normally the whole video or recording, or a <strong>segment</strong> of it. It can also be one <strong>exact moment</strong>. The selector is the <a href="https://www.w3.org/TR/annotation-model/#fragment-selector" target="_blank" rel="noopener noreferrer">W3C Web Annotation <code>FragmentSelector</code></a> with a <a href="https://www.w3.org/TR/media-frags/#naming-time" target="_blank" rel="noopener noreferrer">media fragment</a> time, the form other annotation tools already use.</p>
+  <pre><code>"from": {
+  "@type": "Video",
+  "@id": "https://www.youtube.com/watch?v=[videoId]",
+  "content": {
+    "@type": "FragmentSelector",
+    "conformsTo": "http://www.w3.org/TR/media-frags/",
+    "value": "t=754,790",
+    "refinedBy": {
+      "@type": "TextQuoteSelector",
+      "exact": "the words said in that stretch"
+    }
+  }
+}</code></pre>
+  <ul>
+    <li><code>@id</code>: the video's own address, with no time in it, so every bridge to the video names the same page.</li>
+    <li><code>conformsTo</code>: always <code>http://www.w3.org/TR/media-frags/</code>. It tells a time selector apart from a <a href="#regions">region</a>, which has a <code>regionKey</code>.</li>
+    <li><strong>Whole video</strong>: leave <code>content</code> out.</li>
+    <li><strong>Segment</strong>, the usual choice: <code>value</code> is <code>t=start,end</code> in seconds from the beginning. Always give the end, even when it is the end of the video.</li>
+    <li><strong>Exact moment</strong>: <code>value</code> is <code>t=start</code>, with <code>"moment": true</code> beside it. See below.</li>
+    <li><code>refinedBy</code> (optional): the words said there, from the captions or by ear. They let a verifier check the passage, and find it again if the video is trimmed.</li>
+  </ul>
+  <h3 id="moment">Exact moment</h3>
+  <pre><code>"content": {
+  "@type": "FragmentSelector",
+  "conformsTo": "http://www.w3.org/TR/media-frags/",
+  "value": "t=754.5",
+  "moment": true
+}</code></pre>
+  <p>Use it for something that has no length: the frame where a chart shows a number, the point where a clip was cut, the instant a ball crosses the line. When someone is speaking, use a segment.</p>
+  <p>The media fragment standard has no form for a single instant: <code>t=754,754</code> is an error there, and <code>t=754</code> means from that second to the end. <code>moment</code> says that the bridge means only the start. A tool that does not know <code>moment</code> still opens the video at the right place. <code>moment</code> is never used with an end, and <code>t=start</code> is never written without <code>moment</code>.</p>
+  <h3>Identity</h3>
+  <p>The end's identity is the video plus <code>start</code> and <code>end</code>; a moment has no end. So a moment and a segment that begins at the same second are different ends, and bridges to them are different bridges. The words do not change it, because two people write down the same speech differently. Bridges to overlapping segments are different bridges too; a reader that wants "everything about this moment" compares the ranges.</p>
+
+  <h2 id="regions">Region Selector (changing content)</h2>
+  <p>A quote anchors a bridge to words that should not change. A <strong>region</strong> anchors it to the part of a page that holds content which does change: a price, a score, a live feed, a status line, a section of a collaborative pad. The region is the element that wraps that content, and the bridge points at the element, not at what it says.</p>
+  <pre><code>"content": {
+  "@type": "CssSelector",
+  "value": "[data-anchor='btc-price']",
+  "regionKey": "anchor:btc-price",
+  "label": "Bitcoin price",
+  "regionKind": "value",
+  "scope": "snapshot",
+  "reading": {
+    "at": "2026-12-04T14:00:00Z",
+    "contentSha256": "5be1c0d2...",
+    "text": "$97,412"
+  },
+  "alternatives": [
+    { "@type": "XPathSelector", "value": "/html/body/main/section[2]/data" }
+  ]
+}</code></pre>
+  <h3>Fields:</h3>
+  <ul>
+    <li><code>@type</code>: <code>CssSelector</code>, <code>XPathSelector</code> or <code>FragmentSelector</code> (for <code>#id</code>), as in the <a href="https://www.w3.org/TR/annotation-model/#selectors" target="_blank" rel="noopener noreferrer">W3C Web Annotation model</a>. <code>value</code> finds the element.</li>
+    <li><code>regionKey</code> (string): What the region is, and so the end's identity. Use the strongest key the page offers:
+      <ul>
+        <li><code>anchor:&lt;name&gt;</code>: the page marks the element with <code>data-anchor="&lt;name&gt;"</code>. This is the publisher's promise that the name keeps meaning that region.</li>
+        <li><code>id:&lt;id&gt;</code>: a hand-written <code>id</code>. Never use an id or class a framework generates.</li>
+        <li><code>heading:&lt;text&gt;</code>: a section named by its heading: the heading and everything after it up to the next heading of the same or a higher level. This suits pads and wikis, where the text changes but the heading stays.</li>
+        <li><code>label:&lt;role&gt;:&lt;name&gt;</code>: an ARIA role and accessible name, such as <code>label:status:Bitcoin price</code>.</li>
+      </ul>
+    </li>
+    <li><code>label</code> (string, optional): The region's human name.</li>
+    <li><code>regionKind</code> (string, optional): What kind of change to expect: <code>value</code>, <code>feed</code>, <code>status</code> or <code>section</code>.</li>
+    <li><code>scope</code>: <code>snapshot</code> (the default) or <code>live</code>. See below.</li>
+    <li><code>reading</code> (object): The region as the maker saw it: <code>at</code> (ISO 8601 date-time), <code>contentSha256</code> (SHA-256 of the region's text with runs of whitespace collapsed to one space) and, optionally, <code>text</code>. Required for a snapshot; optional for a live end.</li>
+    <li><code>alternatives</code> (list, optional): Other selectors for the same element, tried in order when <code>value</code> no longer matches. They never change identity.</li>
+  </ul>
+  <h3>Snapshot and live</h3>
+  <p>A <code>snapshot</code> end means the region as it read at <code>reading.at</code>. Its identity is the page, <code>regionKey</code> and <code>contentSha256</code>, so a bridge to Friday's price is not the same bridge as one to Saturday's. A <code>live</code> end means whatever the region shows, now and later. Its identity is the page and <code>regionKey</code> only, so the bridge holds while the content changes.</p>
+  <p>Most relationships judge what the content says, and that judgement goes stale when the content changes, so their region ends are snapshots. An end may be live only where the relationship's <code>liveEnds</code> in the <a href="/vocabulary.json">vocabulary</a> names it (the Live end column in <a href="#relationships">Relationship Types</a>).</p>
+  <p><strong>Example.</strong> A news article says "Bitcoin crossed $97,000 on Friday", and a market page wraps its price in <code>&lt;data data-anchor="btc-price"&gt;</code>. "The sentence <code>cites</code> the price" is a live bridge: when the price reads $91,000 a week later, the price box is still where the number came from. "The sentence <code>isConfirmedBy</code> the price" must be a snapshot of the $97,412 reading on Friday; as a live bridge it would look false a week later.</p>
+  <p>The same holds for a vote count. Gov Hub pads mark a ballot's counts as <code>data-anchor="govhub:&lt;layer&gt;/&lt;pad&gt;#&lt;section&gt;/results"</code>: a post that <code>cites</code> the count can follow it live while voting is open, and a report that <code>isConfirmedBy</code> the final tally points at a snapshot of it.</p>
+
+  <h2>Validation Entry</h2>
+  <pre><code>{
+  "@type": "ValidationEntry",
+  "validator": "https://organization.org/profile.json",
+  "timestamp": "2025-05-25T12:34:56Z",
+  "signature": "..."
+}</code></pre>
+  <p>Signed attestations from verifiers. Verification covers two things: that each end (each context anchor) points to the content it claims, and that the relationship holds. Each entry records who verified the bridge and when. Entries are optional; a bridge with none is unverified.</p>
+
+  <h2 id="inscribed">Inscribed bridges</h2>
+  <p>Inscribing a bridge on Bitcoin is optional. An inscribed bridge's inscription content is the bridge itself:</p>
+  <ul>
+    <li><strong>Content type</strong> <code>application/ld+json</code> (or <code>application/json</code>); a <code>charset=utf-8</code> parameter is allowed. Content encodings <code>gzip</code> and <code>deflate</code> are read.</li>
+    <li><strong>Body</strong>: UTF-8 JSON, one <code>OrdinalBridge</code> object, or several in a <code>@graph</code> array (a batch). The body cannot contain its own inscription id, so <code>@id</code> and <code>inscriptionId</code> are left out of it; if present, they must name this inscription.</li>
+    <li><strong>What must match.</strong> An inscription is a given bridge when one entry makes the same claim: the same two ends (each end's <code>@id</code> and its <code>content</code> selector: <code>TextQuoteSelector</code> <code>exact</code>, <code>prefix</code>, <code>suffix</code>, or <code>ImageObject</code> <code>url</code>, or a <a href="#time">time selector's</a> <code>value</code> and <code>moment</code>, or none for a whole page) and the same relationship once resolved to its canonical form (an inverse name turns the ends around; a symmetric relationship reads the same either way). The explanation is not part of the claim.</li>
+  </ul>
+  <p>A registry that carries <code>inscriptionId</code> distinguishes an <strong>asserted</strong> inscription (someone authorised says the bridge is inscribed as X) from a <strong>proven</strong> one (the registry read the inscription from chain data, checked it against the transaction and the output it spends, and found it makes the bridge's claim, with enough confirmations). Only a proven inscription should be published as the bridge's <code>@id</code>. When several bridges answer a lookup, proven-inscribed bridges can be listed first, then asserted ones, then the rest, without hiding any.</p>
+
+  <h2 id="proof">Proof of Relationship</h2>
+  <p>A bridge is a claim that one passage relates to another. Its maker can attach a <code>proof</code> that shows why. Finding the right relationship between two passages is hard; checking a written argument against two quotes is quick. The proof turns verification from the first job into the second. It is optional, and a bridge without one is still valid.</p>
+  <pre><code>"proof": {
+  "@type": "RelationshipProof",
+  "from": {
+    "exactSha256": "3693c8d8...",
+    "retrievedAt": "2026-12-02T08:29:21Z",
+    "snapshot": "https://web.archive.org/web/20261202082921/https://example.org/news",
+    "datePublished": "2026-03-03"
+  },
+  "to": { "exactSha256": "f28be854...", "retrievedAt": "2026-12-02T08:29:21Z", "datePublished": "2026-02-01" },
+  "argument": {
+    "@type": "RelationshipArgument",
+    "relationship": "isConfirmedBy",
+    "subject": "Riverton tap water lead levels in 2025",
+    "claim": "More than a quarter of homes tested in 2025 exceeded 15 ppb",
+    "record": "The utility's 2025 compliance report: 31 of 112 sites (27.7%) above 15 ppb",
+    "decisiveBy": "primaryRecord",
+    "coverage": "Same water system, same threshold, same year; it is the record the claim reports on"
+  },
+  "prover": "https://example.org/agents/123/profile.json",
+  "signature": { "scheme": "bip322", "address": "bc1p...", "value": "..." }
+}</code></pre>
+
+  <h3>Anchor proof (<code>from</code>, <code>to</code>)</h3>
+  <p>What the bridge maker saw, and when. None of these fields changes an anchor's identity, so two people who quote the same passage still make the same bridge. For a <a href="#regions">region</a> end, <code>contentSha256</code> (the region's text, hashed the same way) takes the place of <code>exactSha256</code>. For a <a href="#time">time</a> end, <code>exactSha256</code> covers the words in <code>refinedBy</code>.</p>
+  <ul>
+    <li><code>exactSha256</code> (string): SHA-256 of the anchor's <code>exact</code> text with runs of whitespace collapsed to one space.</li>
+    <li><code>retrievedAt</code> (ISO 8601 date-time): When the maker read the page.</li>
+    <li><code>snapshot</code> (IRI, optional): A timestamped copy of the page as it was read. Use the <a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Wayback Machine</a> first; when it refuses, the Overweb's snapshot service. This is what shows the passage existed even after the page changes.</li>
+    <li><code>pageSha256</code> (string, optional): SHA-256 of the bytes the maker retrieved. Useful only if the maker keeps that copy.</li>
+    <li><code>datePublished</code> (ISO 8601 date, optional): The passage's date as the maker read it.</li>
+  </ul>
+
+  <h3>Relationship argument (<code>argument</code>)</h3>
+  <p>Each relationship has a template: a short list of fields, each one sentence, every one answerable from the two anchored passages and their dates, or from <a href="#credit">a credit on the page</a> where the template has a <code>credit</code> field. That is the same test a relationship must pass to be in the vocabulary. Fields are named by role (the claim, the evidence, the member) rather than by end, so the argument reads the same whichever end the maker started from. <code>relationship</code> repeats the bridge's canonical relationship. The templates are part of the <a href="/vocabulary.json">vocabulary</a> (<code>proofTemplate</code> on each entry).</p>
+  <!-- vocabulary:proof-table:start -->
+  <p>Every argument also states <code>subject</code>.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Relationship</th><th>Argument fields</th><th>What a verifier checks</th></tr></thead>
+    <tbody>
+      <tr><td><code>cites</code></td><td><code>citingWords</code>: The words in the source (from) that quote, name or link to the target.<br><code>citedContent</code>: What in the target (to) those words point at.</td><td>citingWords appear in the from passage<br>they identify the to passage or its page, not just its topic</td></tr>
+      <tr><td><code>isSupportedBy</code></td><td><code>claim</code>: The claim in the source (from), restated in one sentence.<br><code>evidence</code>: The evidence or argument in the target (to).<br><code>bearing</code>: Why that evidence makes the claim more likely.</td><td>claim is what the from passage asserts, with its conditions<br>evidence is in the to passage<br>the evidence bears on the same subject and scope as the claim</td></tr>
+      <tr><td><code>isCorroboratedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>result</code>: The matching result in the target (to), with its scope.<br><code>independence</code>: What shows the target is independent: a different author, dataset or investigation, as shown in the passage or on its page.</td><td>result matches claim in subject, scope and period<br>independence is shown, not assumed; syndicated or same-source copies fail</td></tr>
+      <tr><td><code>isConfirmedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>record</code>: The decisive evidence in the target (to).<br><code>decisiveBy</code>: One of: primaryRecord, replication, decisiveCheck.<br><code>coverage</code>: Why the record covers the same subject, scope and period as the claim.</td><td>the to passage is the primary record, a replication or a decisive check, as stated in decisiveBy<br>it covers the claim&#x27;s scope and period, so no reasonable doubt remains</td></tr>
+      <tr><td><code>contradicts</code></td><td><code>assertionFrom</code>: What the from passage asserts about the subject.<br><code>assertionTo</code>: What the to passage asserts about the subject.<br><code>conflict</code>: Why both cannot be true at once, given their scopes and dates.</td><td>each assertion is in its passage<br>the scopes and periods overlap, so the conflict is real and not a difference of scope</td></tr>
+      <tr><td><code>isRefutedBy</code></td><td><code>claim</code>: The claim in the source (from).<br><code>evidence</code>: The evidence in the target (to) against it.<br><code>falsifies</code>: Why that evidence makes the claim false, not just doubtful.<br><code>timing</code>: The dates that matter: the period the claim is about, and that the evidence covers it.</td><td>the evidence is in the to passage, not just an opposing assertion<br>it shows the claim false within the claim&#x27;s own scope<br>the evidence covers the period the claim is about</td></tr>
+      <tr><td><code>isQualifiedBy</code></td><td><code>claim</code>: The claim in the source (from), with its stated scope.<br><code>limit</code>: The limit, condition or exception the target (to) adds.<br><code>survives</code>: The narrower claim that both passages allow.</td><td>limit is in the to passage<br>the claim as stated is broader than the limit allows<br>something survives; if nothing does, the relationship is isRefutedBy or contradicts</td></tr>
+      <tr><td><code>extends</code></td><td><code>builtOn</code>: The idea, method or finding in the target (to).<br><code>addition</code>: What the source (from) adds to it.<br><code>timing</code>: The two dates, showing the source is later.</td><td>the from passage takes the to passage&#x27;s idea, method or finding as its starting point<br>it adds something beyond it<br>from is dated after to</td></tr>
+      <tr><td><code>isMemberOf</code></td><td><code>member</code>: The item in the source (from).<br><code>collection</code>: The collection, series, set or group the target (to) describes.<br><code>criterion</code>: The membership rule, if stated, and why the item meets it.</td><td>the to passage describes a collection<br>the from item meets its rule or is listed in it</td></tr>
+      <tr><td><code>reactsTo</code></td><td><code>presented</code>: The part of the target (to) that the source (from) plays, shows or quotes, and how it does so.<br><code>response</code>: What the source says or does about it, in its own voice.<br><code>timing</code>: The two dates, showing the source is not earlier than the target (a live reaction can be the same day).</td><td>the to passage, or its page, is what the from passage plays, shows or quotes<br>the from passage responds to it; showing it without a response is clipsFrom, and only pointing at it is cites<br>from is not dated before to</td></tr>
+      <tr><td><code>repliesTo</code></td><td><code>prompt</code>: What in the target (to) is being answered: a question, a claim about the source&#x27;s maker, or a statement put to them.<br><code>answer</code>: What the source (from) says back.<br><code>addressed</code>: What shows it is an answer: it names or speaks to the target&#x27;s maker, or is posted in reply to the target.<br><code>timing</code>: The two dates, showing the source is not earlier than the target (a live reaction can be the same day).</td><td>prompt is in the to passage<br>answer is in the from passage and answers that prompt<br>addressed is shown in the from passage or on its page; a response made for other people is reactsTo<br>from is not dated before to</td></tr>
+      <tr><td><code>clipsFrom</code></td><td><code>copied</code>: What the source (from) copies, and where it sits in the target (to).<br><code>changes</code>: What was cut out between the two, or &#x27;none&#x27;.</td><td>the copied words, sound or image are in both passages<br>changes is complete: anything missing from the from passage within the stretch it copies is named<br>parts may be cut out but nothing is replaced, added or put in a new order (that is alters), and the whole item copied by someone else is reuploads</td></tr>
+      <tr><td><code>samples</code><br><a href="#credit">Credit counts</a></td><td><code>slice</code>: Which part of the target (to) is used, and where it is heard in the source (from).<br><code>credit</code>: The credit on the source&#x27;s (from&#x27;s) page that names or links to the target (to), and where it is, or &#x27;none&#x27;.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>a credit on the from page that names or links to the to item is enough for the use itself; with no credit, a person has looked at or listened to both<br>the from item is a new recording with the slice inside it; a song playing under other content is usesAudioFrom, and the tune played or sung again is recreates<br>from is not dated before to</td></tr>
+      <tr><td><code>usesAudioFrom</code><br><a href="#credit">Credit counts</a></td><td><code>audio</code>: Which sound is used, and where it plays in the source (from).<br><code>credit</code>: The credit on the source&#x27;s (from&#x27;s) page that names or links to the target (to), and where it is, or &#x27;none&#x27;.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>a credit on the from page that names or links to the to item is enough for the use itself; with no credit, a person has looked at or listened to both<br>the sound is the target&#x27;s own recording, not a new performance of it (that is recreates)<br>from is not dated before to</td></tr>
+      <tr><td><code>remixes</code><br><a href="#credit">Credit counts</a></td><td><code>material</code>: What the source (from) takes from the target (to).<br><code>newWork</code>: What makes the source a new version in its own right.<br><code>credit</code>: The credit on the source&#x27;s (from&#x27;s) page that names or links to the target (to), and where it is, or &#x27;none&#x27;.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>a credit on the from page that names or links to the to item is enough for the use of the material; with no credit, a person has looked at or listened to both<br>the from item is a version of the whole to item, not one slice of it (samples) or one piece shown as itself (clipsFrom)<br>from is not dated before to</td></tr>
+      <tr><td><code>alters</code><br><a href="#credit">Credit counts</a></td><td><code>original</code>: The passage in the target (to) that was changed.<br><code>altered</code>: What the source (from) shows or says in its place.<br><code>credit</code>: The credit on the source&#x27;s (from&#x27;s) page that names or links to the target (to), and where it is, or &#x27;none&#x27;.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>the two passages are the same scene, recording, image or text apart from the change<br>something is replaced, added or put in a new order; if parts are only cut out, it is clipsFrom with its changes named<br>a credit on the from page that names or links to the to item is enough for which item is the original, but never for what was changed; with no credit, a person has looked at or listened to both<br>from is not dated before to</td></tr>
+      <tr><td><code>recreates</code><br><a href="#credit">Credit counts</a></td><td><code>copied</code>: What is made again: a tune, a script, a scene, a design, an animation.<br><code>newMaking</code>: How the source (from) was made anew, such as performed, filmed or drawn again.<br><code>credit</code>: The credit on the source&#x27;s (from&#x27;s) page that names or links to the target (to), and where it is, or &#x27;none&#x27;.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>a credit on the from page that names or links to the to item is enough for what was copied; with no credit, a person has looked at or listened to both<br>without a credit, the match is too close and too specific to be the same general idea<br>from is not dated before to</td></tr>
+      <tr><td><code>continues</code></td><td><code>handover</code>: How the source (from) picks up the target (to): a part number, a &#x27;last time&#x27;, or the point where it resumes.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>the from item presents itself as the next part, or resumes at the point where the to item stops<br>sharing a series is not enough; that is isMemberOf<br>from is not dated before to</td></tr>
+      <tr><td><code>translates</code></td><td><code>forms</code>: The language and form of each end.<br><code>coverage</code>: What is left out, added or uncertain, or &#x27;none&#x27;.</td><td>the from passage says what the to passage says, in full for the stretch it covers<br>coverage is complete; a shorter retelling is summarizes</td></tr>
+      <tr><td><code>summarizes</code></td><td><code>points</code>: The points of the target (to) that the source (from) retells.<br><code>omissions</code>: Anything important left out, or &#x27;none&#x27;.</td><td>each point is in the to passage and is not changed in meaning<br>the from passage is about the to item as a whole, or the stretch it names, and is not a cut of its own footage or text (clipsFrom)</td></tr>
+      <tr><td><code>updates</code></td><td><code>replacement</code>: How the source (from) shows that it takes the place of the target (to).<br><code>changed</code>: What is different.<br><code>timing</code>: The two dates, showing the source is not earlier than the target.</td><td>the from item, its page or its maker says it replaces or revises the to item<br>both are by the same maker, or by someone who took over the item<br>from is dated after to</td></tr>
+      <tr><td><code>reuploads</code></td><td><code>match</code>: What shows that the two are the same item: the same words, length, picture or sound.<br><code>packaging</code>: What differs around it, such as the title, thumbnail or description, or &#x27;none&#x27;.<br><code>timing</code>: The two dates, showing the source was posted later than the target.</td><td>the two are the same item from start to end; a piece of it is clipsFrom, and changed content is alters<br>the two were posted by different people<br>from is dated after to; when the dates do not settle it, use sameItemAs</td></tr>
+      <tr><td><code>sameItemAs</code></td><td><code>match</code>: What shows that the two are the same item: the same words, length, picture or sound.</td><td>the two are the same item from start to end, whatever their titles or thumbnails<br>if one is a later copy posted by someone else, reuploads says more</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <!-- vocabulary:proof-table:end -->
+
+  <h3>Signature (<code>prover</code>, <code>signature</code>)</h3>
+  <p><code>prover</code> is the IRI of the bridge maker's profile, as <code>validator</code> is for a validation entry. <code>signature</code> is a <a href="https://github.com/bitcoin/bips/blob/master/bip-0322.mediawiki" target="_blank" rel="noopener noreferrer">BIP-322</a> signature (<code>scheme</code>: <code>bip322</code>) by the maker's Bitcoin <code>address</code>. The signed message is the <a href="https://www.rfc-editor.org/rfc/rfc8785" target="_blank" rel="noopener noreferrer">RFC 8785</a> canonical JSON of the whole bridge with <code>@id</code>, <code>validation</code> and <code>proof.signature</code> removed, so the proof cannot be moved to another bridge or edited after signing.</p>
+
+  <h3>Verifying a proof</h3>
+  <ol>
+    <li>Check the signature against the maker's address.</li>
+    <li>Check each <code>exactSha256</code> against its anchor, and find each quote on the page or in the snapshot. For a region end, find the region by its selectors; for a snapshot, check its <code>contentSha256</code> against the region in the snapshot; for a live end, check the region still exists on the page.</li>
+    <li>Test each field of the argument against the two passages, using the template's checks. Each is a yes or no question.</li>
+    <li>If every check passes, add a validation entry. If one fails, record a dispute that names the field.</li>
+  </ol>
+
+  <h2 id="crosswalk">Crosswalk Bridges</h2>
+  <p>A crosswalk bridge links a node in one knowledge graph to the matching node in another, for example a Wikidata item and the matching record in a library or scientific database. Crosswalks connect entities rather than passages, so their ends are <code>KnowledgeGraphNode</code> objects and their link is a <code>match</code> rather than a <code>relationship</code>.</p>
+  <pre><code>{
+  "@context": "https://brc222.org/schema",
+  "@type": "CrosswalkBridge",
+  "@id": "bitcoin:inscription:[inscriptionId]",
+  "from": {
+    "@type": "KnowledgeGraphNode",
+    "@id": "http://www.wikidata.org/entity/Q1035",
+    "graph": "https://www.wikidata.org/",
+    "identifier": "Q1035",
+    "label": "Charles Darwin"
+  },
+  "to": {
+    "@type": "KnowledgeGraphNode",
+    "@id": "http://id.loc.gov/authorities/names/n78095637",
+    "graph": "https://id.loc.gov/authorities/names/",
+    "identifier": "n78095637",
+    "label": "Darwin, Charles, 1809-1882"
+  },
+  "match": "exactMatch",
+  "explanation": "Both nodes describe the naturalist Charles Darwin (1809-1882).",
+  "validation": [ ... ]
+}</code></pre>
+
+  <h3>Fields:</h3>
+  <ul>
+    <li><code>@type</code> (string): Fixed value "CrosswalkBridge"</li>
+    <li><code>@id</code>, <code>explanation</code>, <code>validation</code>: As for <code>OrdinalBridge</code>.</li>
+    <li><code>from</code> / <code>to</code> (object): A <code>KnowledgeGraphNode</code> in each graph.</li>
+    <li><code>match</code> (string, required): How closely the two nodes correspond, read as "<code>from</code> <em>match</em> <code>to</code>". Values: <code>exactMatch</code>, <code>closeMatch</code>, <code>broadMatch</code> (<code>to</code> is broader than <code>from</code>), <code>narrowMatch</code> (<code>to</code> is narrower than <code>from</code>), <code>relatedMatch</code>. These map to the <a href="https://www.w3.org/TR/skos-reference/#mapping" target="_blank" rel="noopener noreferrer">SKOS mapping properties</a> of the same names and point the same way, so a crosswalk can be read as a SKOS mapping. There is no default: the strength of the match is part of what verifiers attest to.</li>
+    <li>Crosswalk matches follow the same principle as relationship pairs: swap the ends and a <code>broadMatch</code> becomes a <code>narrowMatch</code>, while exact, close and related matches read the same either way.</li>
+  </ul>
+
+  <h3>KnowledgeGraphNode</h3>
+  <pre><code>{
+  "@type": "KnowledgeGraphNode",
+  "@id": "https://graph.example.org/entity/123",
+  "graph": "https://graph.example.org/",
+  "identifier": "123",
+  "label": "Human-readable name"
+}</code></pre>
+  <ul>
+    <li><code>@id</code> (string, required): The node's dereferenceable IRI in its own graph.</li>
+    <li><code>graph</code> (string, required): IRI identifying the knowledge graph, dataset or authority file the node belongs to.</li>
+    <li><code>identifier</code> (string, optional): The node's local identifier within that graph (e.g., a Wikidata Q-number).</li>
+    <li><code>label</code> (string, optional): A human-readable name, so the crosswalk can be checked without dereferencing either IRI.</li>
+  </ul>
+  <p>Verification of a crosswalk checks that each <code>@id</code> resolves to a node in the stated <code>graph</code> and that the <code>match</code> holds.</p>
+
+  <h2 id="labels">Content Labels</h2>
+  <p>A content label is a signed claim about <strong>one</strong> item: that it appears to be fake, that it is verified authentic, that it is satire, that it was made with AI, or that its maker has withdrawn it. It is not a bridge, because it has no second end. A fake often has no original that anyone can find, and people still need to find it, question it and see who says what.</p>
+  <pre><code>{
+  "@context": "https://brc222.org/schema",
+  "@type": "ContentLabel",
+  "@id": "https://labels.example.org/8c1f",
+  "about": {
+    "@type": "Video",
+    "@id": "https://videos.example.org/watch/abc",
+    "content": {
+      "@type": "FragmentSelector",
+      "conformsTo": "http://www.w3.org/TR/media-frags/",
+      "value": "t=12,41"
+    }
+  },
+  "labelType": "appearsFake",
+  "fakeKind": "shallowFake",
+  "explanation": "The speech runs slower here than in the full recording.",
+  "basis": {
+    "signs": "From 0:12 to 0:41 the voice is lower and slower than in the rest of the video",
+    "presentedAsReal": "The title presents it as unedited footage",
+    "original": "https://videos.example.org/watch/full"
+  },
+  "labeler": "https://people.example.org/ana",
+  "timestamp": "2026-12-20T18:00:00Z",
+  "signature": "...",
+  "responses": [
+    {
+      "@type": "LabelResponse",
+      "stance": "disputes",
+      "responder": "https://people.example.org/ben",
+      "explanation": "The full recording has the same slow passage at 14:02.",
+      "timestamp": "2026-12-21T09:30:00Z",
+      "signature": "..."
+    }
+  ]
+}</code></pre>
+
+  <h3>Fields:</h3>
+  <ul>
+    <li><code>@type</code> (string): Fixed value "ContentLabel"</li>
+    <li><code>@id</code> (string): A stable IRI, so evidence can be bridged to the label.</li>
+    <li><code>about</code> (object): The item, written as one end of a bridge: a whole page or video, a passage, an image, a <a href="#time">segment or a moment</a>.</li>
+    <li><code>labelType</code> (string): One of the labels below.</li>
+    <li><code>fakeKind</code> (string): Required with <code>appearsFake</code>, and used with no other label.</li>
+    <li><code>explanation</code> (string, required): The labeler's reasons, about the item and never about a person.</li>
+    <li><code>basis</code> (object): What the label rests on, with the fields listed for it below.</li>
+    <li><code>labeler</code>, <code>timestamp</code>, <code>signature</code>: Who says so, and when. All three are required. There are no anonymous labels.</li>
+    <li><code>withdrawn</code> (ISO 8601 date-time, optional): When the labeler took the label back. It then counts for nothing, and the record stays.</li>
+    <li><code>responses</code> (array): What others say about the label. <code>stance</code> is <code>backs</code> or <code>disputes</code>. Each response has its own <code>responder</code>, <code>explanation</code>, <code>timestamp</code> and <code>signature</code>.</li>
+  </ul>
+  <!-- vocabulary:label-table:start -->
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Label</th><th>Definition</th><th>Kinds</th><th>Basis fields</th><th>What a verifier checks</th><th>Follows an unchanged copy</th></tr></thead>
+    <tbody>
+      <tr><td><code>appearsFake</code><br>appears to be fake</td><td>The item presents something as real that appears not to have happened, or not that way. It says nothing about who made it or why. An item that openly says it is a joke or is made with AI does not count.</td><td><code>deepfake</code> (deepfake): AI made or swapped a face, a voice or a scene.<br><code>shallowFake</code> (shallow fake): Ordinary editing did it, such as slowing down speech or reordering words.<br><code>wrongStory</code> (real footage, wrong story): Nothing was edited, but the caption, date or place given with it is false.<br><code>methodUnknown</code> (not sure how): It looks fake, and the method is not clear.</td><td><code>signs</code>: What in the item looks wrong, and at which point.<br><code>presentedAsReal</code>: How the item presents itself as real.<br><code>original</code>: The original it was changed from, if known, also linked with an alters bridge, or &#x27;none found&#x27;.</td><td>the signs are there, at the point named<br>the item does not say openly that it is a joke or made with AI<br>the label and its reasons speak about the item, not about a person<br>a detection tool&#x27;s result may support the label but does not decide it</td><td>Yes, except <code>wrongStory</code></td></tr>
+      <tr><td><code>verifiedAuthentic</code><br>verified authentic</td><td>The item is what the camera or recorder captured, unaltered, and a named person vouches for where it came from. It does not say that the scene was not staged, or that a caption is true.</td><td>None</td><td><code>fileCheck</code>: How the item was found to be unaltered: compared with the original file, or by a signature made at capture, and by whom.<br><code>source</code>: Who recorded it, when and where, and how the person vouching knows.<br><code>notChecked</code>: What was not checked, or &#x27;none&#x27;.</td><td>the file check was made on this item or on an identical copy<br>a signature made at capture is valid and has not been revoked; a missing signature counts neither way<br>a named person vouches for the source<br>someone unconnected with whoever recorded it has checked the file</td><td>Yes</td></tr>
+      <tr><td><code>satire</code><br>satire</td><td>The item presents itself as a joke or a parody.</td><td>None</td><td><code>notice</code>: Where the item, its page or its channel says or shows that it is a joke, or &#x27;none&#x27;.</td><td>the notice is on this item, its page or its channel, and a viewer would see it<br>with no notice, the reasons show that the item cannot be taken as real</td><td>No</td></tr>
+      <tr><td><code>madeWithAI</code><br>made with AI</td><td>AI made the item, or changed what it shows or what someone says in it. It does not say that the item misleads. Small edits, such as color, captions or noise removal, do not count.</td><td>None</td><td><code>disclosure</code>: Where the maker, the platform or a signature on the file says that AI was used, or &#x27;none&#x27;.<br><code>extent</code>: What AI made or changed.</td><td>a disclosure by the maker or the platform, or a valid signature that records it, is enough<br>with no disclosure, the reasons name what shows it, and a person has looked at or listened to the item<br>a detection tool&#x27;s result may support the label but does not decide it</td><td>Yes</td></tr>
+      <tr><td><code>withdrawnByMaker</code><br>withdrawn by its maker</td><td>The maker has said that they take the item back, or that it should not be relied on. It does not say that the item is false.</td><td>None</td><td><code>statement</code>: Where the maker says so, and when.</td><td>the statement is by the maker, or by whoever took over the item, and names it<br>a deleted item with no statement is not enough, since a platform may have removed it<br>when a newer version takes its place, an updates bridge says so as well</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <!-- vocabulary:label-table:end -->
+
+  <h3 id="label-disputes">Backing and disputing</h3>
+  <p><strong>The label is the claim, so the label is what people dispute.</strong> An <code>alters</code> bridge records only that one item is a changed copy of another. The same label on the same item from a second person is not a second label: it backs the first.</p>
+  <p>Evidence for or against a label is an ordinary bridge with the label as <code>from</code>: the label <code>isSupportedBy</code> a report, or <code>isRefutedBy</code> the full recording.</p>
+  <p>Where a label stands is worked out from its responses and is never written in the label:</p>
+  <ul>
+    <li><strong>Not yet backed:</strong> only the labeler says so. Show it only to people who search for unbacked labels, never on the item.</li>
+    <li><strong>Backed:</strong> enough unconnected people back it. The suggested minimum is two besides the labeler. For <code>verifiedAuthentic</code> it is one, who has checked the file. For <code>withdrawnByMaker</code>, and for <code>madeWithAI</code> when there is a disclosure, it is one, who has checked the statement.</li>
+    <li><strong>Disputed:</strong> it is backed, and someone disputes it with reasons. Keep it findable and give both sides equal room. People settle it, not a count of votes and not a detection tool.</li>
+    <li><strong>Upheld</strong> or <strong>did not hold up:</strong> after review. An upheld fake still reads "appears to be". A label that did not hold up is shown only in the record.</li>
+  </ul>
+
+  <h3 id="labels-meet">When labels meet</h3>
+  <ul>
+    <li><strong><code>satire</code> and <code>appearsFake</code>:</strong> when the item itself says it is a joke, <code>satire</code> stands. When the notice is missing or easy to miss, both are disputed.</li>
+    <li><strong><code>verifiedAuthentic</code> and a <code>deepfake</code> or <code>shallowFake</code>:</strong> both cannot hold, so both are disputed until someone compares the original file.</li>
+    <li><strong><code>verifiedAuthentic</code> and <code>wrongStory</code>:</strong> both can hold. The footage is real and the caption is false.</li>
+    <li><strong><code>verifiedAuthentic</code> and <code>satire</code>:</strong> both can hold, as with a filmed sketch.</li>
+    <li><strong><code>madeWithAI</code> and <code>appearsFake</code>:</strong> when the item itself says that it was made with AI, <code>madeWithAI</code> stands alone. When a copy drops that notice and passes it off as real, both can hold for the copy.</li>
+    <li><strong><code>madeWithAI</code> and <code>verifiedAuthentic</code>:</strong> both cannot hold for the same part of an item, so both are disputed until someone compares the original file.</li>
+    <li><strong><code>withdrawnByMaker</code></strong> can stand beside any other label.</li>
+  </ul>
+  <p>A label that follows an unchanged copy also holds for items linked by <code>sameItemAs</code> or <code>reuploads</code>. The others are about how one post presents itself, so each copy is judged on its own.</p>
+
+  <h3 id="authentic">What "verified authentic" does not say</h3>
+  <p>A signature made by the camera, such as <a href="https://spec.c2pa.org/specifications/specifications/2.4/explainer/Explainer.html" target="_blank" rel="noopener noreferrer">Content Credentials</a>, shows that a file has not changed since it was signed. It cannot show that the scene was not staged or that a caption is true. A signature can be removed from a file, so a missing one is not a sign of a fake. Always show what was checked next to the label.</p>
+
+  <h3 id="label-care">Care with labels</h3>
+  <ul>
+    <li>Word a fake as "appears to be". Never state it as a fact about a person.</li>
+    <li>Tell the maker of the item, and show their answer beside the label.</li>
+    <li>Never list or make searchable a fake that sexualizes a real person, or any that sexualizes a child. Send it to the people who handle such reports.</li>
+    <li>When a maker withdraws an item for someone's safety or privacy, do not use the label to help people find copies.</li>
+    <li>Do not inscribe a label. An inscription is permanent, and a label can turn out to be wrong.</li>
+  </ul>
+
+  <h2 id="changelog">Changelog</h2>
+  <ul>
+    <li><strong>2.4.0</strong> (2026-12-24): adds the <a href="#time">time selector</a> (<code>FragmentSelector</code> with <code>conformsTo</code> media fragments, <code>refinedBy</code> for the words said, and <code>moment</code> for one exact instant) for video and audio ends; adds <code>reactsTo</code> and <code>repliesTo</code> with their inverses; adds twelve <a href="#lineage">lineage</a> relationships, <code>clipsFrom</code>, <code>samples</code>, <code>usesAudioFrom</code>, <code>remixes</code>, <code>alters</code>, <code>recreates</code>, <code>continues</code>, <code>translates</code>, <code>summarizes</code>, <code>updates</code> and <code>reuploads</code> with their inverses, and the symmetric <code>sameItemAs</code>; lets <a href="#credit">a credit on the page</a> count as proof for five of them (<code>pageCredit</code>); and gives every relationship a <a href="#families">family</a>, <code>meaning</code>, <code>mechanics</code> or <code>lineage</code>. Adds <a href="#labels">content labels</a> (<code>ContentLabel</code>): signed claims about one item that others can back or dispute, with <code>appearsFake</code>, <code>verifiedAuthentic</code>, <code>satire</code>, <code>madeWithAI</code> and <code>withdrawnByMaker</code>. Existing bridges are unchanged. Backward compatible.</li>
+    <li><strong>2.3.1</strong> (2026-12-22): corrects which end of a <a href="#crosswalk">crosswalk</a> is broader. "<code>from</code> <code>broadMatch</code> <code>to</code>" means <code>to</code> is broader, and <code>narrowMatch</code> means <code>to</code> is narrower, as in SKOS. The text said the opposite while the terms mapped to the SKOS properties. A crosswalk written to the earlier text needs <code>broadMatch</code> and <code>narrowMatch</code> swapped.</li>
+    <li><strong>2.3.0</strong> (2026-12-05): adds <a href="#regions">region selectors</a> (<code>CssSelector</code>, <code>XPathSelector</code>, <code>FragmentSelector</code>) for content that changes, with <code>regionKey</code>, <code>scope</code> (<code>snapshot</code> or <code>live</code>) and <code>reading</code>, the <code>data-anchor</code> attribute for publishers, and <code>liveEnds</code> in the vocabulary (on <code>cites</code> and <code>isMemberOf</code>). Backward compatible.</li>
+    <li><strong>2.2.0</strong> (2026-12-02): adds the optional <a href="#proof"><code>proof</code></a> object (anchor proof, relationship argument, BIP-322 signature) and a <code>proofTemplate</code> for every relationship in the vocabulary. Backward compatible.</li>
+    <li><strong>2.2.0</strong> (2026-11-16): adds the optional <code>inscriptionId</code> term and defines <a href="#inscribed">inscribed bridges</a> (content type, body, what must match; asserted and proven). Relationships unchanged. Backward compatible.</li>
+    <li><strong>2.1.0</strong> (2026-10-07): adds <code>isConfirmedBy</code> / <code>confirms</code> (the target settles the source as true: a primary record, a replication or a decisive check). Backward compatible.</li>
+    <li><strong>2.0.0</strong> (2026-10-07): relationships come in inverse pairs (<code>isSupportedBy</code> and <code>supports</code> are one bridge), or are symmetric (<code>contradicts</code>: contradiction is mutual, so it has no passive form); <code>direction</code> removed; <code>contextualizes</code> replaced by <code>qualifies</code> / <code>isQualifiedBy</code>; <code>corroborates</code> gains an inverse; <code>is-member-of</code> becomes <code>isMemberOf</code>; <code>relationship</code> expands to an IRI (CiTO where it matches); the vocabulary is published at <a href="/vocabulary.json">/vocabulary.json</a>. Breaking.</li>
+    <li><strong>1.3.0</strong> (2026-10-07): removed <code>amplifies</code>; whether one text gave another more reach cannot be judged from the passages themselves.</li>
+    <li><strong>1.2.0</strong> (2026-10-06): added <code>extends</code>.</li>
+    <li><strong>1.1.1</strong> (2026-10-06): crosswalk <code>match</code> required; crosswalks carry no <code>direction</code>.</li>
+    <li><strong>1.1.0</strong> (2026-10-05): added <code>corroborates</code>, <code>is-member-of</code> and crosswalk bridges.</li>
+  </ul>
+
+  <h2>Licensing</h2>
+  <p>Content and schema are open under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>.</p>
+
+  <h2>Maintainers</h2>
+  <p>Bridgit DAO / Overweb Team – <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; Bridgit DAO. Contact: <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
+  </footer>
+  <script src="https://desirableproperties.org/estate/follow-row.js" defer></script>
+</body>
+</html>

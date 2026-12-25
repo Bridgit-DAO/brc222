@@ -2,7 +2,8 @@
 
 Static site and vocabulary for **BRC-222**, the open JSON-LD format for bridges (`OrdinalBridge`, `CrosswalkBridge`) and content labels (`ContentLabel`).
 
-- The spec: https://brc222.org
+- The site: https://brc222.org (what a bridge is, for everyone)
+- The spec: https://brc222.org/spec/
 - New to bridges: the [bridge learning pad](https://desirableproperties.org/pads/learn/bridges)
 - For developers who read, write or show bridges: [`docs/briefing-bridge-schema.md`](docs/briefing-bridge-schema.md)
 
@@ -11,11 +12,18 @@ Harvested from Hostinger AI Builder (Sep 2026). See `docs/hostinger-harvest.md`.
 ## Structure
 
 ```
-sites/www/          # index.html (schema doc), schema.json (generated), vocabulary.json (source), styles.css
+sites/www/          # index.html, home.css, home.js (home page), relationships.js and schema.json (generated), vocabulary.json (source)
+sites/www/spec/     # index.html (the spec; its tables are generated), styled by styles.css
 tools/              # build-vocabulary.py, schema.template.json
 deploy/scripts/     # deploy-www.sh, apply-nginx-and-tls.sh
 deploy/nginx/       # HTTP bootstrap + HTTPS vhost
 ```
+
+## Two pages, one address
+
+The spec was the home page until December 2026. It is now at `/spec/`, and an old link into it (`https://brc222.org/#proof`) opens the same place there: the home page sends any `#` it does not have itself to `/spec/`. So a section on the home page must not reuse an `id` from the spec.
+
+The six example pairs on the home page are in `sites/www/home.js` (`EX`). The first is also written into `index.html`, for a visit without JavaScript, so change both. Read each quote on its own page before you change it.
 
 ## How a change goes live
 
@@ -31,7 +39,7 @@ Check what is live: `curl -s https://brc222.org/vocabulary.json | grep -m1 '"ver
 
 `sites/www/vocabulary.json` (published at https://brc222.org/vocabulary.json) is the single source of truth for bridge relationships. It also lists the content labels. Each relationship is an **inverse pair** (`isSupportedBy` / `supports`) or symmetric (`contradicts`, `sameItemAs`); "A isSupportedBy B" and "B supports A" are the same bridge, stored once in the canonical form (the entry's `name`). There is no direction field.
 
-`schema.json`, the table on the page and the table in `docs/briefing-bridge-schema.md` are **generated** from it. Don't edit them by hand.
+`schema.json`, `relationships.js`, the tables on the spec page and the table in `docs/briefing-bridge-schema.md` are **generated** from it. Don't edit them by hand.
 
 ### Adding a relationship
 
