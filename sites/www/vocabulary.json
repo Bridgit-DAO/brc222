@@ -2,7 +2,7 @@
   "version": "2.4.0",
   "dateModified": "2026-12-24",
   "namespace": "https://brc222.org/schema#",
-  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates (and a credit on the page, where pageCredit is true), to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields. An entry may list liveEnds ('source', 'target', in the canonical form): the ends that may be a live region anchor, which follows a page region as its content changes. Every other region end is a snapshot. Each entry has a family: 'meaning' (how one passage bears on the truth, scope or idea of the other), 'mechanics' (what one item does with the other, whatever it thinks of it) or 'lineage' (where an item came from: it was made from the other, or is a copy or version of it). An entry with pageCredit: true often cannot be judged from words alone; for these, a credit on the page of the item that did the using, naming or linking to the other item, counts as proof of the use, and without one a person must look and listen. One bridge carries one relationship; the same two ends may have several bridges, one from each family that holds.",
+  "about": "BRC-222 relationship vocabulary. The single source of truth: brc222.org's schema and page are generated from it (tools/build-vocabulary.py), and the Bridge Registry and Canopi vendor a copy. Each entry is an inverse pair, or a symmetric relationship that is its own inverse (symmetric: true, no inverse fields). 'A <name> B' and 'B <inverse> A' are the same bridge; it is stored in the canonical form, the entry's name, with the claim or described thing as the source. A symmetric relationship reads the same from either end. Aliases are accepted on input only (matching ignores case and punctuation) and are never output. Each entry also has a proofTemplate: the fields a bridger fills in, from the two anchored passages and their dates (and a credit on the page, where pageCredit is true), to show why the relationship holds, and the checks a verifier runs on them. Every argument also states proofCommonFields. An entry may list liveEnds ('source', 'target', in the canonical form): the ends that may be a live region anchor, which follows a page region as its content changes. Every other region end is a snapshot. Each entry has a family: 'meaning' (how one passage bears on the truth, scope or idea of the other), 'mechanics' (what one item does with the other, whatever it thinks of it) or 'lineage' (where an item came from: it was made from the other, or is a copy or version of it). An entry with pageCredit: true often cannot be judged from words alone; for these, a credit on the page of the item that did the using, naming or linking to the other item, counts as proof of the use, and without one a person must look and listen. One bridge carries one relationship; the same two ends may have several bridges, one from each family that holds. Besides relationships, 'labels' lists the content labels: signed claims about one item, which are not bridges and have no second end. A label may have kinds. followsCopies says whether it also holds for an unchanged copy (a kind can override it), mediaReview is the closest schema.org MediaReview category, and basisTemplate holds the fields a labeler fills in and what a verifier checks.",
   "proofCommonFields": {
     "subject": "What both passages are about, stated specifically enough that a verifier can see it in each quote."
   },
@@ -656,6 +656,131 @@
         "verifierChecks": [
           "the two are the same item from start to end, whatever their titles or thumbnails",
           "if one is a later copy posted by someone else, reuploads says more"
+        ]
+      }
+    }
+  ],
+  "labels": [
+    {
+      "name": "appearsFake",
+      "label": "appears to be fake",
+      "definition": "The item presents something as real that appears not to have happened, or not that way. It says nothing about who made it or why. An item that openly says it is a joke or is made with AI does not count.",
+      "iri": "https://brc222.org/schema#appearsFake",
+      "followsCopies": true,
+      "kinds": [
+        {
+          "name": "deepfake",
+          "label": "deepfake",
+          "definition": "AI made or swapped a face, a voice or a scene.",
+          "iri": "https://brc222.org/schema#deepfake",
+          "mediaReview": "https://schema.org/TransformedContent"
+        },
+        {
+          "name": "shallowFake",
+          "label": "shallow fake",
+          "definition": "Ordinary editing did it, such as slowing down speech or reordering words.",
+          "iri": "https://brc222.org/schema#shallowFake",
+          "mediaReview": "https://schema.org/TransformedContent"
+        },
+        {
+          "name": "wrongStory",
+          "label": "real footage, wrong story",
+          "definition": "Nothing was edited, but the caption, date or place given with it is false.",
+          "iri": "https://brc222.org/schema#wrongStory",
+          "followsCopies": false,
+          "mediaReview": "https://schema.org/DecontextualizedContent"
+        },
+        {
+          "name": "methodUnknown",
+          "label": "not sure how",
+          "definition": "It looks fake, and the method is not clear.",
+          "iri": "https://brc222.org/schema#methodUnknown"
+        }
+      ],
+      "basisTemplate": {
+        "fields": {
+          "signs": "What in the item looks wrong, and at which point.",
+          "presentedAsReal": "How the item presents itself as real.",
+          "original": "The original it was changed from, if known, also linked with an alters bridge, or 'none found'."
+        },
+        "verifierChecks": [
+          "the signs are there, at the point named",
+          "the item does not say openly that it is a joke or made with AI",
+          "the label and its reasons speak about the item, not about a person",
+          "a detection tool's result may support the label but does not decide it"
+        ]
+      }
+    },
+    {
+      "name": "verifiedAuthentic",
+      "label": "verified authentic",
+      "definition": "The item is what the camera or recorder captured, unaltered, and a named person vouches for where it came from. It does not say that the scene was not staged, or that a caption is true.",
+      "iri": "https://brc222.org/schema#verifiedAuthentic",
+      "followsCopies": true,
+      "mediaReview": "https://schema.org/OriginalMediaContent",
+      "basisTemplate": {
+        "fields": {
+          "fileCheck": "How the item was found to be unaltered: compared with the original file, or by a signature made at capture, and by whom.",
+          "source": "Who recorded it, when and where, and how the person vouching knows.",
+          "notChecked": "What was not checked, or 'none'."
+        },
+        "verifierChecks": [
+          "the file check was made on this item or on an identical copy",
+          "a signature made at capture is valid and has not been revoked; a missing signature counts neither way",
+          "a named person vouches for the source",
+          "someone unconnected with whoever recorded it has checked the file"
+        ]
+      }
+    },
+    {
+      "name": "satire",
+      "label": "satire",
+      "definition": "The item presents itself as a joke or a parody.",
+      "iri": "https://brc222.org/schema#satire",
+      "followsCopies": false,
+      "mediaReview": "https://schema.org/SatireOrParodyContent",
+      "basisTemplate": {
+        "fields": {
+          "notice": "Where the item, its page or its channel says or shows that it is a joke, or 'none'."
+        },
+        "verifierChecks": [
+          "the notice is on this item, its page or its channel, and a viewer would see it",
+          "with no notice, the reasons show that the item cannot be taken as real"
+        ]
+      }
+    },
+    {
+      "name": "madeWithAI",
+      "label": "made with AI",
+      "definition": "AI made the item, or changed what it shows or what someone says in it. It does not say that the item misleads. Small edits, such as color, captions or noise removal, do not count.",
+      "iri": "https://brc222.org/schema#madeWithAI",
+      "followsCopies": true,
+      "basisTemplate": {
+        "fields": {
+          "disclosure": "Where the maker, the platform or a signature on the file says that AI was used, or 'none'.",
+          "extent": "What AI made or changed."
+        },
+        "verifierChecks": [
+          "a disclosure by the maker or the platform, or a valid signature that records it, is enough",
+          "with no disclosure, the reasons name what shows it, and a person has looked at or listened to the item",
+          "a detection tool's result may support the label but does not decide it"
+        ]
+      }
+    },
+    {
+      "name": "withdrawnByMaker",
+      "label": "withdrawn by its maker",
+      "definition": "The maker has said that they take the item back, or that it should not be relied on. It does not say that the item is false.",
+      "iri": "https://brc222.org/schema#withdrawnByMaker",
+      "followsCopies": true,
+      "basisTemplate": {
+        "fields": {
+          "statement": "Where the maker says so, and when."
+        },
+        "verifierChecks": [
+          "the statement is by the maker, or by whoever took over the item, and names it",
+          "a deleted item with no statement is not enough, since a platform may have removed it",
+          "when a newer version takes its place, an updates bridge says so as well"
         ]
       }
     }

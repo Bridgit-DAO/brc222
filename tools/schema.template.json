@@ -3,6 +3,8 @@
     "@vocab": "https://brc222.org/schema#",
     "OrdinalBridge": "https://brc222.org/schema#OrdinalBridge",
     "CrosswalkBridge": "https://brc222.org/schema#CrosswalkBridge",
+    "ContentLabel": "https://brc222.org/schema#ContentLabel",
+    "LabelResponse": "https://brc222.org/schema#LabelResponse",
     "KnowledgeGraphNode": "https://brc222.org/schema#KnowledgeGraphNode",
     "ValidationEntry": "https://brc222.org/schema#ValidationEntry",
     "RelationshipProof": "https://brc222.org/schema#RelationshipProof",
@@ -29,6 +31,38 @@
     "broadMatch": "http://www.w3.org/2004/02/skos/core#broadMatch",
     "narrowMatch": "http://www.w3.org/2004/02/skos/core#narrowMatch",
     "relatedMatch": "http://www.w3.org/2004/02/skos/core#relatedMatch",
+    "about": {
+      "@id": "https://brc222.org/schema#about",
+      "@type": "@id"
+    },
+    "labelType": {
+      "@id": "https://brc222.org/schema#labelType",
+      "@type": "@vocab"
+    },
+    "fakeKind": {
+      "@id": "https://brc222.org/schema#fakeKind",
+      "@type": "@vocab"
+    },
+    "basis": "https://brc222.org/schema#basis",
+    "labeler": {
+      "@id": "https://brc222.org/schema#labeler",
+      "@type": "@id"
+    },
+    "responses": {
+      "@id": "https://brc222.org/schema#responses",
+      "@container": "@set"
+    },
+    "responder": {
+      "@id": "https://brc222.org/schema#responder",
+      "@type": "@id"
+    },
+    "withdrawn": "https://brc222.org/schema#withdrawn",
+    "stance": {
+      "@id": "https://brc222.org/schema#stance",
+      "@type": "@vocab"
+    },
+    "backs": "https://brc222.org/schema#backs",
+    "disputes": "https://brc222.org/schema#disputes",
     "validation": {
       "@id": "https://brc222.org/schema#validation",
       "@container": "@set"
