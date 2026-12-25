@@ -50,6 +50,14 @@
     "suffix": "https://brc222.org/schema#suffix",
     "inscriptionId": "https://brc222.org/schema#inscriptionId",
     "value": "https://brc222.org/schema#value",
+    "conformsTo": {
+      "@id": "http://purl.org/dc/terms/conformsTo",
+      "@type": "@id"
+    },
+    "refinedBy": {
+      "@id": "http://www.w3.org/ns/oa#refinedBy",
+      "@type": "@id"
+    },
     "regionKey": "https://brc222.org/schema#regionKey",
     "regionKind": "https://brc222.org/schema#regionKind",
     "scope": "https://brc222.org/schema#scope",
