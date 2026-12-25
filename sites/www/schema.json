@@ -81,6 +81,7 @@
       "@id": "http://purl.org/dc/terms/conformsTo",
       "@type": "@id"
     },
+    "moment": "https://brc222.org/schema#moment",
     "refinedBy": {
       "@id": "http://www.w3.org/ns/oa#refinedBy",
       "@type": "@id"
