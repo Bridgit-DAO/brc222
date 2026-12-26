@@ -8,80 +8,29 @@
   <link rel="canonical" href="https://brc222.org/spec/">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="alternate" type="application/ld+json" href="/schema.json">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=20261226">
+  <link rel="stylesheet" href="/styles.css?v=20261226">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/">brc222</a>
-    <nav aria-label="Primary">
-      <a href="https://brc222.org/bridges">Bridges</a>
-      <a href="https://brc222.org/styles">Styles</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="BRC-222 home">
+      <svg viewBox="0 0 38 22" aria-hidden="true"><path d="M1 8h36M3 21Q19 -5 35 21M11 8v4M19 8v0M27 8v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      BRC-222
+    </a>
+    <nav class="main" aria-label="Primary">
+      <a href="/bridges">Explore bridges</a>
+      <a href="/styles">Styles</a>
       <a href="https://desirableproperties.org/pads/learn/bridges">Learn</a>
       <a href="/spec/" aria-current="page">Spec</a>
-      <a href="/schema.json">JSON</a>
+      <a class="cta" href="https://canopi.live">Make a bridge</a>
     </nav>
-  </header>
+  </div>
+</header>
 
   <main id="main">
-<style>
-  .brc-schema {
-    font-family: 'Segoe UI', sans-serif;
-    background: #fdfdfd;
-    color: #333;
-    max-width: 900px;
-    margin: 2em auto;
-    padding: 2em;
-    font-size: 16px;
-    line-height: 1.6;
-    border-radius: 12px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.05);
-  }
-  .brc-schema h1, .brc-schema h2, .brc-schema h3 {
-    color: #1a1a1a;
-    margin-top: 1.5em;
-  }
-  .brc-schema pre {
-    background: #f4f4f4;
-    padding: 1em;
-    border-radius: 6px;
-    overflow-x: auto;
-  }
-  .brc-schema code {
-    overflow-wrap: anywhere;
-    background: #eef;
-    padding: 2px 5px;
-    border-radius: 4px;
-  }
-  .brc-schema pre code { overflow-wrap: normal; }
-  .brc-schema ul, .brc-schema li {
-    margin-left: 1.2em;
-  }
-  .brc-schema a {
-    color: #065dd8;
-  }
-  .brc-schema .table-wrap {
-    overflow-x: auto;
-  }
-  .brc-schema table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 1em 0;
-  }
-  .brc-schema th, .brc-schema td {
-    text-align: left;
-    vertical-align: top;
-    padding: 0.5em 0.75em;
-    border-bottom: 1px solid #e3e3e3;
-  }
-  .brc-schema th {
-    background: #f4f4f4;
-  }
-  .brc-schema .note {
-    font-size: 0.9em;
-    color: #555;
-  }
-</style>
-
 <div class="brc-schema">
   <h1>BRC-222 JSON-LD Schema</h1>
   <p><strong>New to bridges?</strong> Start with <a href="https://desirableproperties.org/pads/learn/bridges">the bridge learning pad</a>: the idea in pictures, questions to check yourself, and practice.</p>
@@ -570,9 +519,44 @@
 </div>
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; Bridgit DAO. Contact: <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
-  </footer>
-  <script src="https://desirableproperties.org/estate/follow-row.js" defer></script>
+<footer class="site">
+  <div data-estate-follow></div>
+  <div class="wrap foot">
+    <div>
+      <h2>BRC-222</h2>
+      <p>An open format for bridges between passages. CC0: use it for anything.</p>
+    </div>
+    <div>
+      <h2>Explore</h2>
+      <ul>
+        <li><a href="/bridges">Explore bridges</a></li>
+        <li><a href="/styles">Drawing styles</a></li>
+        <li><a href="https://desirableproperties.org/pads/learn/bridges">Learning pad</a></li>
+        <li><a href="https://canopi.live">Make a bridge</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="/spec/">Spec</a></li>
+        <li><a href="/schema.json">Schema</a></li>
+        <li><a href="/vocabulary.json">Vocabulary</a></li>
+        <li><a href="https://github.com/Bridgit-DAO/brc222">GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The meta-layer</h2>
+      <ul>
+        <li><a href="https://themetalayer.org">Meta-Layer Initiative</a></li>
+        <li><a href="https://desirableproperties.org">Desirable Properties</a></li>
+        <li><a href="https://theoverweb.org">The Overweb</a></li>
+        <li><a href="https://canopi.live">Canopi</a></li>
+        <li><a href="https://interfacehub.net">Interface Gov Hub</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="wrap footline">Maintained by Bridgit DAO. Contact: <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
+</footer>
+<script src="https://desirableproperties.org/estate/follow-row.js" defer></script>
 </body>
 </html>
