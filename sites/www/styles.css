@@ -1,64 +1,15 @@
-:root {
-  --bg: #f5f7fa;
-  --ink: #0d141a;
-  --muted: #3e5c76;
-  --border: #dadce0;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-}
-
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
-  background: #fff;
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.site-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-}
-
-.site-header nav a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.site-header nav a:hover {
-  color: var(--ink);
-}
-
-.site-footer {
-  padding: 2rem 1.5rem;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.site-footer a {
-  color: var(--muted);
-}
-
-.site-header nav a[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 600;
-}
+/* The spec page (/spec/). Fonts, colours, the menu and the footer are in site.css, which every page loads first. */
+main{padding:clamp(20px,4vw,48px) 20px}
+.brc-schema{max-width:900px;margin:0 auto;padding:clamp(18px,4vw,40px);background:var(--card);border:1px solid var(--line);border-radius:18px}
+.brc-schema h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:.6em}
+.brc-schema h2{font-size:1.6rem;line-height:1.2;margin:2em 0 .5em}
+.brc-schema h3{margin:1.6em 0 .4em}
+.brc-schema pre{margin:0 0 1em}
+.brc-schema code{overflow-wrap:anywhere;background:var(--code);padding:2px 5px;border-radius:4px}
+.brc-schema pre code{overflow-wrap:normal;background:none;padding:0}
+.brc-schema li{margin-bottom:.3em}
+.brc-schema .table-wrap{overflow-x:auto}
+.brc-schema table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95rem}
+.brc-schema th,.brc-schema td{text-align:left;vertical-align:top;padding:.5em .75em;border-bottom:1px solid var(--line)}
+.brc-schema th{background:var(--code)}
+.brc-schema .note{color:var(--muted);font-size:1rem}
