@@ -1,12 +1,14 @@
 # Briefing: the BRC-222 bridge schema
 
-For any project that needs to **read, write, display or reason about bridges**. Self-contained; written 2026-10-07, last updated 2027-01-01 for vocabulary **2.4.1**. The authoritative sources are linked at the end. If this document and those disagree, they win.
+For any project that needs to **read, write, display or reason about bridges**. Self-contained; written 2026-10-07, last updated 2027-01-01 for vocabulary **2.4.2**. The authoritative sources are linked at the end. If this document and those disagree, they win.
 
 ## 1. What a bridge is
 
 A **bridge** is a typed, verifiable relationship between two pieces of content, each pinned to an exact passage, image region or moment (a *context anchor*). "This sentence is refuted by that investigation." It is the unit of the Overweb's Bridge Registry and of Canopi's bridge flow.
 
 **BRC-222** is the public format: JSON-LD, released CC0, at https://brc222.org. Inscribing a bridge on Bitcoin is optional; a bridge is fully useful without it. Verification (by agents plus enrolled, compensated human verifiers, no fees or stakes) covers **both anchors and the relationship**, and is recorded as signed attestations inside the bridge (`validation`).
+
+**A bridge never grants permission** (2.4.2). It records how two things relate; it does not authorize anyone, or any agent, to use, change, share or act on either end, and "verified" does not mean that anything is allowed. The full rule: https://brc222.org/spec/#no-permission.
 
 There are two kinds:
 
@@ -182,6 +184,7 @@ Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, opti
 - **Don't** hardcode relationship names, invent new ones outside the vocabulary, or reintroduce `direction`, `amplifies`, `contextualizes`, `isContradictedBy`, `timeline` or `related`.
 - **Don't** tolerate `direction` for "older clients". There are none worth keeping, and silently ignoring `to-from` would invert a bridge's meaning.
 - **Don't** treat a bridge as proof. It is a *claim* that one passage relates to another; it is verified only when it carries attestations.
+- **Don't** treat a bridge, a label or an attestation as authorization. Permission comes from whoever has the right to give it. A bridge may point to evidence of it, such as a license or a vote: check that at its source.
 - **Don't** state a fake as a fact about a person. A label says "appears to be", with a name and reasons.
 - **Don't** put personal data in a bridge or inscribe one without the author's consent: inscription is public and permanent.
 
