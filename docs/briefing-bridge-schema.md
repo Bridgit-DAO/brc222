@@ -1,6 +1,6 @@
 # Briefing: the BRC-222 bridge schema
 
-For any project that needs to **read, write, display or reason about bridges**. Self-contained; written 2026-10-07, last updated 2026-12-24 for vocabulary **2.4.0**. The authoritative sources are linked at the end. If this document and those disagree, they win.
+For any project that needs to **read, write, display or reason about bridges**. Self-contained; written 2026-10-07, last updated 2027-01-01 for vocabulary **2.4.1**. The authoritative sources are linked at the end. If this document and those disagree, they win.
 
 ## 1. What a bridge is
 
@@ -172,7 +172,7 @@ Link entities, not passages. Ends are `KnowledgeGraphNode` (`@id`, `graph`, opti
 - **Consumers lag the spec.** The Bridge Registry, the Overweb registry and Canopi each vendor a copy of the vocabulary, so a new relationship works there only after that copy is synced. Send a new name to a consumer that has not synced and it is refused.
 - **Times in the registry's JSON-LD:** until the registry supports 2.4.0, its `?format=jsonld` output leaves out the time of a video end.
 - **Content labels** are specified here. No registry stores them yet, and who reviews a disputed label is not decided.
-- **Judging a mechanics or lineage bridge:** an AI judge that reads only captions cannot see a silent reaction or hear a sample. Use a credit on the page where `pageCredit` is true, or a person.
+- **Judging a mechanics or lineage bridge:** an AI judge that reads only captions cannot see a silent reaction or hear a sample. Use a credit on the page where `pageCredit` is true, or a person. Since 2.4.1, `proofTemplate.checkedBy` says what settles each relationship: `words`, `comparison`, `credit` or `person`.
 - **Deduplication is live.** The same bridge submitted again, from either end, is an **endorsement** of the first, not a second bridge (section 7). Endorsement counts are not used for ranking or verification.
 - **Crosswalk bridges** are specified. Check the registry's own docs for what it stores.
 

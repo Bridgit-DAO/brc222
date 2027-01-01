@@ -11,8 +11,9 @@ name, label, definition and IRI, for a relationship that reads the same from
 either end), its family ("meaning", "mechanics" or "lineage"), optional liveEnds (the ends that
 may be a live region anchor), optional pageCredit (true when a credit on the page
 counts as proof; the proofTemplate then has a "credit" field) and
-its proofTemplate (the argument fields a bridger fills in and the
-checks a verifier runs), and bump "version" and "dateModified", then run this
+its proofTemplate (the argument fields a bridger fills in, the
+checks a verifier runs, and checkedBy: what settles those checks; an entry with
+no checks, or that does not say what settles them, is refused), and bump "version" and "dateModified", then run this
 script. Nothing else on this site needs editing.
 
 Content labels are under "labels" (name, label, definition, IRI, followsCopies,
@@ -51,6 +52,13 @@ L_START, L_END = "<!-- vocabulary:label-table:start -->", "<!-- vocabulary:label
 PAIR_FIELDS = ("name", "label", "definition", "inverse", "inverseLabel", "inverseDefinition", "iri", "inverseIri")
 SYMMETRIC_FIELDS = ("name", "label", "definition", "iri")
 FAMILIES = ("meaning", "mechanics", "lineage")
+# proofTemplate.checkedBy: what settles a relationship's checks, as the spec page says it
+CHECKED_BY = {
+    "words": "Reading both passages, with who made each and when",
+    "comparison": "Comparing the two items; a person where only picture or sound can settle it",
+    "credit": "A credit on the page; with none, a person",
+    "person": "Always a person",
+}
 INVERSE_FIELDS = ("inverse", "inverseLabel", "inverseDefinition", "inverseIri", "inverseAliases")
 
 
@@ -104,10 +112,17 @@ def load_vocabulary() -> dict:
         checks = proof.get("verifierChecks")
         if not isinstance(checks, list) or not checks or not all(isinstance(c, str) and c.strip() for c in checks):
             raise SystemExit(f"vocabulary: {rel['name']!r} proofTemplate needs a non-empty list 'verifierChecks'")
+        how = proof.get("checkedBy")
+        if how not in CHECKED_BY:
+            raise SystemExit(f"vocabulary: {rel['name']!r} proofTemplate needs checkedBy, one of {', '.join(CHECKED_BY)}")
         if "pageCredit" in rel and rel["pageCredit"] is not True:
             raise SystemExit(f"vocabulary: {rel['name']!r} pageCredit is true or left out")
         if ("pageCredit" in rel) != ("credit" in proof["fields"]):
             raise SystemExit(f"vocabulary: {rel['name']!r} needs both pageCredit and a proofTemplate field 'credit', or neither")
+        if how == "credit" and "pageCredit" not in rel:
+            raise SystemExit(f"vocabulary: {rel['name']!r} is checked by a credit, so it needs pageCredit")
+        if "pageCredit" in rel and how not in ("credit", "person"):
+            raise SystemExit(f"vocabulary: {rel['name']!r} has pageCredit, so checkedBy is 'credit' or 'person'")
         live = rel.get("liveEnds", [])
         if (not isinstance(live, list) or len(set(live)) != len(live)
                 or not set(live) <= {"source", "target"} or ("liveEnds" in rel and not live)):
@@ -190,10 +205,10 @@ def build_proof_table(vocab: dict) -> str:
             name += '<br><a href="#credit">Credit counts</a>'
         fields = "<br>".join(f"<code>{esc(k)}</code>: {esc(v)}" for k, v in t["fields"].items())
         checks = "<br>".join(esc(c) for c in t["verifierChecks"])
-        rows.append(f"      <tr><td>{name}</td><td>{fields}</td><td>{checks}</td></tr>")
+        rows.append(f"      <tr><td>{name}</td><td>{fields}</td><td>{checks}</td><td>{CHECKED_BY[t['checkedBy']]}</td></tr>")
     return (
         f"{P_START}\n  <p>Every argument also states {common}.</p>\n  <div class=\"table-wrap\">\n  <table>\n"
-        "    <thead><tr><th>Relationship</th><th>Argument fields</th><th>What a verifier checks</th></tr></thead>\n"
+        "    <thead><tr><th>Relationship</th><th>Argument fields</th><th>What a verifier checks</th><th>What settles it</th></tr></thead>\n"
         "    <tbody>\n" + "\n".join(rows) + "\n    </tbody>\n  </table>\n  </div>\n  " + P_END
     )
 
