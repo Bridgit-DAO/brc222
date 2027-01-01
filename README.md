@@ -83,14 +83,14 @@ Anyone can propose one, or a change to one.
    | `definition`, `inverseDefinition` | One or two sentences each |
    | `iri`, `inverseIri` | A [CiTO](http://purl.org/spar/cito/) IRI when the meaning matches, otherwise `https://brc222.org/schema#<name>` |
    | `aliases`, `inverseAliases` | Other spellings accepted on input |
-   | `proofTemplate` | `fields`: the argument a bridge maker fills in, each answerable from the two passages and their dates, or from a credit on the page. `verifierChecks`: what a verifier tests |
+   | `proofTemplate` | `fields`: the argument a bridge maker fills in, each answerable from the two passages and their dates, or from a credit on the page. `verifierChecks`: what a verifier tests. `checkedBy`: what settles those tests, `words`, `comparison`, `credit` or `person`. An entry without them is refused |
    | `liveEnds` (optional) | `["target"]`, `["source"]` or both: the ends, in the canonical form, that may be a live region anchor. Leave it out when every region end must be a snapshot |
    | `pageCredit` (optional) | `true` when a credit on the page counts as proof. The proof template then needs a `credit` field |
 
    For a **symmetric** relationship, set `"symmetric": true` and leave out every `inverse…` field.
 
 2. Bump `version` and `dateModified` at the top of the file.
-3. Run `python3 tools/build-vocabulary.py`. It needs only Python 3, and refuses duplicate names, alias collisions and reused IRIs. It writes `schema.json`, `relationships.js`, the tables on the spec page and the table in the developer briefing, so don't edit those by hand.
+3. Run `python3 tools/build-vocabulary.py`. It needs only Python 3, and refuses duplicate names, alias collisions, reused IRIs, and a relationship with no test or that does not say what settles it. It writes `schema.json`, `relationships.js`, the tables on the spec page and the table in the developer briefing, so don't edit those by hand.
 4. Run `python3 tools/build-vocabulary.py --check`, commit the generated files with your entry, and open the pull request.
 
 Content labels are the `labels` list in the same file, and the same script checks and publishes them.
