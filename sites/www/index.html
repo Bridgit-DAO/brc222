@@ -18,7 +18,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/site.css?v=20261226">
+  <link rel="stylesheet" href="/home.css?v=20261226">
   <script>
     // The spec was this page until December 2026. An old link into it (/#proof, /#time) opens the same place on /spec/.
     document.addEventListener("DOMContentLoaded", function () {
@@ -38,8 +39,8 @@
       BRC-222
     </a>
     <nav class="main" aria-label="Primary">
-      <a href="https://brc222.org/bridges">Explore bridges</a>
-      <a href="https://brc222.org/styles">Styles</a>
+      <a href="/bridges">Explore bridges</a>
+      <a href="/styles">Styles</a>
       <a href="https://desirableproperties.org/pads/learn/bridges">Learn</a>
       <a href="/spec/">Spec</a>
       <a class="cta" href="https://canopi.live">Make a bridge</a>
@@ -386,36 +387,44 @@
 </section>
 </main>
 
-<footer>
+<footer class="site">
+  <div data-estate-follow></div>
   <div class="wrap foot">
     <div>
-      <h4>BRC-222</h4>
-      <p style="margin:0">An open format for bridges between passages. CC0: use it for anything.</p>
+      <h2>BRC-222</h2>
+      <p>An open format for bridges between passages. CC0: use it for anything.</p>
     </div>
     <div>
-      <h4>See</h4>
+      <h2>Explore</h2>
       <ul>
-        <li><a href="https://brc222.org/bridges">Explore bridges</a></li>
-        <li><a href="https://brc222.org/styles">Drawing styles</a></li>
+        <li><a href="/bridges">Explore bridges</a></li>
+        <li><a href="/styles">Drawing styles</a></li>
         <li><a href="https://desirableproperties.org/pads/learn/bridges">Learning pad</a></li>
+        <li><a href="https://canopi.live">Make a bridge</a></li>
       </ul>
     </div>
     <div>
-      <h4>Build</h4>
+      <h2>Build</h2>
       <ul>
         <li><a href="/spec/">Spec</a></li>
+        <li><a href="/schema.json">Schema</a></li>
         <li><a href="/vocabulary.json">Vocabulary</a></li>
         <li><a href="https://github.com/Bridgit-DAO/brc222">GitHub</a></li>
       </ul>
     </div>
     <div>
-      <h4>Around it</h4>
+      <h2>The meta-layer</h2>
       <ul>
-        <li><a href="https://canopi.live">Canopi</a></li>
+        <li><a href="https://themetalayer.org">Meta-Layer Initiative</a></li>
+        <li><a href="https://desirableproperties.org">Desirable Properties</a></li>
         <li><a href="https://theoverweb.org">The Overweb</a></li>
+        <li><a href="https://canopi.live">Canopi</a></li>
+        <li><a href="https://interfacehub.net">Interface Gov Hub</a></li>
       </ul>
     </div>
   </div>
+  <p class="wrap footline">Maintained by Bridgit DAO. Contact: <a href="mailto:info@bridgit.io">info@bridgit.io</a></p>
 </footer>
+<script src="https://desirableproperties.org/estate/follow-row.js" defer></script>
 </body>
 </html>
